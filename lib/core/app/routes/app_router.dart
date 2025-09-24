@@ -1,7 +1,7 @@
 import 'package:clot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
-import 'package:clot/features/home/screens/home_screen.dart';
+import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

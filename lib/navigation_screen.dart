@@ -1,6 +1,6 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/recources/styles/app_media.dart';
-import 'package:clot/features/home/screens/home_screen.dart';
+import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 

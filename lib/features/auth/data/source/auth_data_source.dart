@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthDataSource {
@@ -12,8 +13,18 @@ class AuthDataSource {
         password: password,
       );
 
-      await credential.user?.updateDisplayName(name);
-      await credential.user?.reload();
+      final user = credential.user;
+      if (user != null) {
+        await user.updateDisplayName(name);
+        await user.reload();
+
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'id': user.uid,
+          'name': name,
+          'email': email,
+          'photoUrl': '',
+        });
+      }
       return _auth.currentUser;
     } catch (e) {
       log("Register Error: $e");
@@ -28,9 +39,9 @@ class AuthDataSource {
         password: password,
       );
       return credential.user;
-    } catch (e) {
-      log("Login Error: $e");
-      return null;
+    } on FirebaseAuthException catch (e) {
+      log("Login Error: ${e.message}");
+      rethrow; 
     }
   }
 

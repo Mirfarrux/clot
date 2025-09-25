@@ -1,53 +1,69 @@
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
-import 'package:clot/features/profile/screen/profile_screen.dart';
-import 'package:clot/features/orders/screen/oreder_screen.dart';
 import 'package:clot/features/notification/screens/notification_screen.dart';
+import 'package:clot/features/orders/presentation/screens/order_screen.dart';
+import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
+import 'package:clot/navigation_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 
-/// AppRouter config
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/', // dastlabki sahifa
+final appRouter = GoRouter(
   routes: [
-    /// Auth
-    GoRoute(
-      path: '/login',
-      name: 'login',
-      builder: (context, state) => const LoginScreen(),
-    ),
-    GoRoute(
-      path: '/register',
-      name: 'register',
-      builder: (context, state) => const RegisterScreen(),
-    ),
-
-    /// Home va asosiy sahifalar
     GoRoute(
       path: '/',
-      name: 'home',
-      builder: (context, state) => const HomeScreen(),
-      routes: [
-
-        /// Notification
-        GoRoute(
-          path: 'notifications',
-          name: 'notifications',
-          builder: (context, state) => const NotificationScreen(),
+      redirect: (context, state) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          return "/home";
+        } else {
+          return "/login";
+        }
+      },
+    ),
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+    GoRoute(
+      path: '/register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return NavigationScreen(navigationShell: navigationShell);
+      },
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) {
+                return const HomeScreen();
+              },
+            ),
+          ],
         ),
-
-        /// Orders
-        GoRoute(
-          path: 'orders',
-          name: 'orders',
-          builder: (context, state) => const OrderScreen(),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/notification',
+              builder: (context, state) => const NotificationScreen(),
+            ),
+          ],
         ),
-
-        /// Profile
-        GoRoute(
-          path: 'profile',
-          name: 'profile',
-          builder: (context, state) => const ProfileScreen(),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/orders',
+              builder: (context, state) => const OrderScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
         ),
       ],
     ),

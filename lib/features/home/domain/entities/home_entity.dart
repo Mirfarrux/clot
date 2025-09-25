@@ -1,4 +1,0 @@
-class HomeEntity {
-  // 
-  const HomeEntity();
-}

@@ -8,15 +8,15 @@ class ThemeCubit extends Cubit<ThemeState> {
   late ThemeMode _themeMode;
 
   ThemeCubit()
-    : super(ThemeInitial(themeMode: lc<CacheHelper>().getThemeMode())) {
-    _themeMode = lc<CacheHelper>().getThemeMode();
+    : super(ThemeInitial(themeMode: sl<CacheHelper>().getThemeMode())) {
+    _themeMode = sl<CacheHelper>().getThemeMode();
   }
 
   ThemeMode get themeMode => _themeMode;
 
   void setThemeMode(ThemeMode themeMode) {
     _themeMode = themeMode;
-    lc<CacheHelper>().cacheThemeMode(themeMode);
+    sl<CacheHelper>().cacheThemeMode(themeMode);
     emit(ThemeLoaded(themeMode: themeMode));
   }
 }

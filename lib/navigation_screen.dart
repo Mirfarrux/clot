@@ -1,73 +1,84 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/recources/styles/app_media.dart';
-import 'package:clot/features/home/presentation/screens/home_screen.dart';
-import 'package:clot/features/notification/screens/notification_screen.dart';
-import 'package:clot/features/orders/screen/oreder_screen.dart';
-import 'package:clot/features/profile/screen/profile_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
-class NavigationScreen extends StatefulWidget {
-  final int index; // GoRouter dan keladigan index
+class NavigationScreen extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
 
-  const NavigationScreen({super.key, this.index = 0});
-
-  @override
-  State<NavigationScreen> createState() => _NavigationScreenState();
-}
-
-class _NavigationScreenState extends State<NavigationScreen> {
-  late int _selectedIndex;
-
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    NotificationScreen(),
-    OrderScreen(),
-    ProfileScreen(),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedIndex = widget.index;
-  }
-
-  void _onItemTapped(int index) {
-    setState(() => _selectedIndex = index);
-  }
+  const NavigationScreen({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
-      ),
+      body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        type: BottomNavigationBarType.fixed,
-        onTap: _onItemTapped,
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) {
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
+        selectedItemColor: AppColors.mainBlack,
+        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.sp),
         items: [
-          _buildNavItem(AppMediaSvg.home, "Home", 0),
-          _buildNavItem(AppMediaSvg.notification, "Notification", 1),
-          _buildNavItem(AppMediaSvg.order, "Orders", 2),
-          _buildNavItem(AppMediaSvg.profile, "Profile", 3),
+          BottomNavigationBarItem(
+            icon: SvgPicture.asset(
+              AppMediaSvg.home,
+              height: 24.h,
+              colorFilter: ColorFilter.mode(
+                navigationShell.currentIndex == 0
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
+                BlendMode.srcIn,
+              ),
+            ),
+            label: "Home",
+          ),
+          BottomNavigationBarItem(
+            icon: SvgPicture.asset(
+              AppMediaSvg.notification,
+              height: 24.h,
+              colorFilter: ColorFilter.mode(
+                navigationShell.currentIndex == 1
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
+                BlendMode.srcIn,
+              ),
+            ),
+            label: "Notification",
+          ),
+          BottomNavigationBarItem(
+            icon: SvgPicture.asset(
+              AppMediaSvg.order,
+              height: 24.h,
+              colorFilter: ColorFilter.mode(
+                navigationShell.currentIndex == 2
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
+                BlendMode.srcIn,
+              ),
+            ),
+            label: "Orders",
+          ),
+          BottomNavigationBarItem(
+            icon: SvgPicture.asset(
+              AppMediaSvg.profile,
+              height: 24.h,
+              colorFilter: ColorFilter.mode(
+                navigationShell.currentIndex == 3
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
+                BlendMode.srcIn,
+              ),
+            ),
+            label: "Profile",
+          ),
         ],
       ),
-    );
-  }
-
-  BottomNavigationBarItem _buildNavItem(String icon, String label, int index) {
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        icon,
-        height: 24,
-        colorFilter: ColorFilter.mode(
-          _selectedIndex == index ? AppColors.mainPurple : AppColors.grey,
-          BlendMode.srcIn,
-        ),
-      ),
-      label: label,
     );
   }
 }

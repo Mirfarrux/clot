@@ -24,5 +24,22 @@
   "invalidEmailError": "Введите действительный адрес эл. почты",
   "passwordHint": "Пароль",
   "enterPasswordError": "Введите свой пароль",
-  "alreadyHaveAccount": "У вас уже есть аккаунт? "
+  "alreadyHaveAccount": "У вас уже есть аккаунт? ",
+  "profile": "Профиль",
+  "choose_language": "Выберите язык",
+  "address": "Адрес",
+  "wishlist": "Избранное",
+  "payment": "Оплата",
+  "help": "Помощь",
+  "support": "Поддержка",
+  "successfully": "Профиль успешно обновлен",
+  "logout": "Выйти",
+  "edit_profile": "Редактировать профиль",
+  "full_name": "Полное имя",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "Home": "Главная",
+  "Notification": "Уведомления",
+  "Orders": "Заказы",
+  "Profile": "Профиль"
 }

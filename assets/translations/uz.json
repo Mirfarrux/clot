@@ -24,5 +24,22 @@
   "invalidEmailError": "To‘g‘ri elektron pochta kiriting",
   "passwordHint": "Parol",
   "enterPasswordError": "Parolingizni kiriting",
-  "alreadyHaveAccount": "Hisobingiz bormi? "
+  "alreadyHaveAccount": "Hisobingiz bormi? ",
+  "profile": "Profil",
+  "choose_language": "Tilni tanlang",
+  "address": "Manzil",
+  "wishlist": "Sevimlilar",
+  "payment": "To‘lov",
+  "help": "Yordam",
+  "support": "Qo‘llab-quvvatlash",
+  "successfully": "Profil muvaffaqiyatli yangilandi",
+  "logout": "Chiqish",
+  "edit_profile": "Profilni tahrirlash",
+  "full_name": "To'liq ism",
+  "cancel": "Bekor qilish",
+  "save": "Saqlash",
+  "Home": "Bosh sahifa",
+  "Notification": "Xabarlar",
+  "Orders": "Buyurtmalar",
+  "Profile": "Profil"
 }

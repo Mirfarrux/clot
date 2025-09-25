@@ -3,7 +3,12 @@ import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:clot/features/notification/screens/notification_screen.dart';
 import 'package:clot/features/orders/presentation/screens/order_screen.dart';
+import 'package:clot/features/profile/presentation/screens/address_screen.dart';
+import 'package:clot/features/profile/presentation/screens/help_screen.dart';
+import 'package:clot/features/profile/presentation/screens/payment_screen.dart';
 import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
+import 'package:clot/features/profile/presentation/screens/support_screen.dart';
+import 'package:clot/features/profile/presentation/screens/wishlist_screen.dart';
 import 'package:clot/navigation_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +31,7 @@ final appRouter = GoRouter(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
     ),
+
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return NavigationScreen(navigationShell: navigationShell);
@@ -62,6 +68,26 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/profile',
               builder: (context, state) => const ProfileScreen(),
+            ),
+            GoRoute(
+              path: '/address',
+              builder: (context, state) => const AddressScreen(),
+            ),
+            GoRoute(
+              path: '/wishlist',
+              builder: (context, state) => const WishlistScreen(),
+            ),
+            GoRoute(
+              path: '/payment',
+              builder: (context, state) => const PaymentScreen(),
+            ),
+            GoRoute(
+              path: '/help',
+              builder: (context, state) => const HelpScreen(),
+            ),
+            GoRoute(
+              path: '/support',
+              builder: (context, state) => const SupportScreen(),
             ),
           ],
         ),

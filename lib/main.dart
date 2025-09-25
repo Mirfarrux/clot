@@ -1,7 +1,10 @@
+import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
+import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
+import 'package:clot/core/app/bloc/theme_bloc/theme_state.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -21,16 +24,18 @@ Future<void> main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('uz'), Locale('ru')],
       path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => sl<AuthBloc>()..add(AuthStarted())),
-          BlocProvider(
-            create: (_) =>
-                ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
-          ),
-        ],
-        child: const OverlaySupport.global(child: MyApp()),
+      fallbackLocale:  Locale('en'),
+      child: BlocScope(
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<AuthBloc>()..add(AuthStarted())),
+            BlocProvider(
+              create: (_) =>
+                  ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
+            ),
+          ],
+          child: const OverlaySupport.global(child: MyApp()),
+        ),
       ),
     ),
   );
@@ -46,23 +51,29 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (_, __) {
-        return MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            brightness: Brightness.light,
-            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.deepPurple),
-          ),
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColors.deepPurple,
-              brightness: Brightness.dark,
-            ),
-          ),
-          localizationsDelegates: context.localizationDelegates,
-          supportedLocales: context.supportedLocales,
-          locale: context.locale,
-          routerConfig: appRouter,
+        return BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, state) {
+            return MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              theme: ThemeData(
+                brightness: Brightness.light,
+                colorScheme:
+                    ColorScheme.fromSeed(seedColor: AppColors.deepPurple),
+              ),
+              darkTheme: ThemeData(
+                brightness: Brightness.dark,
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColors.deepPurple,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              themeMode: state.themeMode, 
+              localizationsDelegates: context.localizationDelegates,
+              supportedLocales: context.supportedLocales,
+              locale: context.locale,
+              routerConfig: appRouter,
+            );
+          },
         );
       },
     );

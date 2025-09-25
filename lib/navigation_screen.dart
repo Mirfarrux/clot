@@ -1,67 +1,38 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/recources/styles/app_media.dart';
-import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
-import 'features/notification/screens/notification_screen.dart';
-import 'features/orders/screen/oreder_screen.dart';
-import 'features/profile/screen/profile_screen.dart';
+class NavigationScreen extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
 
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: NavigationScreen(),
-    );
-  }
-}
-
-class NavigationScreen extends StatefulWidget {
-  const NavigationScreen({super.key});
-
-  @override
-  State<NavigationScreen> createState() => _NavigationScreenState();
-}
-
-class _NavigationScreenState extends State<NavigationScreen> {
-  int _selectedIndex = 0;
-
-  final List<Widget> _screens =  [
-    HomeScreen(),
-    NotificationScreen(),
-    OrderScreen(),
-    ProfileScreen(),
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
+  const NavigationScreen({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        type: BottomNavigationBarType.fixed,
-        onTap: _onItemTapped,
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) {
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
+        selectedItemColor: AppColors.mainBlack,
+        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.sp),
         items: [
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
               AppMediaSvg.home,
-              height: 24,
+              height: 24.h,
               colorFilter: ColorFilter.mode(
-                _selectedIndex == 0 ? AppColors.mainPurple : AppColors.grey,
+                navigationShell.currentIndex == 0
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
                 BlendMode.srcIn,
               ),
             ),
@@ -70,9 +41,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
               AppMediaSvg.notification,
-              height: 24,
+              height: 24.h,
               colorFilter: ColorFilter.mode(
-                _selectedIndex == 1 ? AppColors.mainPurple : AppColors.grey,
+                navigationShell.currentIndex == 1
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
                 BlendMode.srcIn,
               ),
             ),
@@ -81,9 +54,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
               AppMediaSvg.order,
-              height: 24,
+              height: 24.h,
               colorFilter: ColorFilter.mode(
-                _selectedIndex == 2 ? AppColors.mainPurple : AppColors.grey,
+                navigationShell.currentIndex == 2
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
                 BlendMode.srcIn,
               ),
             ),
@@ -92,9 +67,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
               AppMediaSvg.profile,
-              height: 24,
+              height: 24.h,
               colorFilter: ColorFilter.mode(
-                _selectedIndex == 3 ? AppColors.mainPurple : AppColors.grey,
+                navigationShell.currentIndex == 3
+                    ? AppColors.blue
+                    : AppColors.darkGrey,
                 BlendMode.srcIn,
               ),
             ),

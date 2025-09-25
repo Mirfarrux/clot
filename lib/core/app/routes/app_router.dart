@@ -1,32 +1,71 @@
-import 'package:clot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:clot/features/notification/screens/notification_screen.dart';
+import 'package:clot/features/orders/presentation/screens/order_screen.dart';
+import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
+import 'package:clot/navigation_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 final appRouter = GoRouter(
   routes: [
     GoRoute(
       path: '/',
-      builder: (context, state) => BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          if (state is Authenticated) {
-            return  HomeScreen();
-          } else if (state is Unauthenticated) {
-            return const LoginScreen();
-          } else {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-        },
-      ),
+      redirect: (context, state) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          return "/home";
+        } else {
+          return "/login";
+        }
+      },
     ),
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return NavigationScreen(navigationShell: navigationShell);
+      },
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) {
+                return const HomeScreen();
+              },
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/notification',
+              builder: (context, state) => const NotificationScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/orders',
+              builder: (context, state) => const OrderScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+      ],
     ),
   ],
 );

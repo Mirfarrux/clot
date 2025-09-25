@@ -1,29 +1,51 @@
 part of 'injection_container.dart';
 
-final GetIt lc = GetIt.instance;
-final sl = GetIt.instance;
+final GetIt sl = GetIt.instance;
 
 Future<void> initInjection() async {
   await _initCache();
   await _initTheme();
+  await _initDependencies();
 }
 
 Future<void> _initCache() async {
   final prefs = await SharedPreferences.getInstance();
-  lc.registerLazySingleton(() => CacheHelper(prefs));
+  sl.registerLazySingleton(() => CacheHelper(prefs));
 }
 
 Future<void> _initTheme() async {
-  lc.registerLazySingleton(() => ThemeCubit());
+  sl.registerLazySingleton(() => ThemeCubit());
 }
 
-Future<void> initDependencies() async {
+Future<void> _initDependencies() async {
   // Firebase Auth
   sl.registerLazySingleton(() => FirebaseAuth.instance);
 
-  // Services
+  // Firebase Firestore
+  sl.registerLazySingleton(() => FirebaseFirestore.instance);
+
+  // ================== AUTH ==================
+  // AuthBloc
+  sl.registerFactory(() => AuthBloc(sl<AuthRepository>()));
+
+  // AuthDataSource
   sl.registerLazySingleton<AuthDataSource>(() => AuthDataSource(sl()));
 
+  // AuthRepository
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+
+  // ================== PROFILE ==================
+  // DataSources
+  sl.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSourceImpl(sl()),
+  );
+
   // Repository
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepository(sl()));
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(sl()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton(() => GetUserUsecase(sl()));
+  sl.registerLazySingleton(() => UpdateUserUsecase(sl()));
 }

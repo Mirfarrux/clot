@@ -9,6 +9,6 @@ class BlocScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(providers: [BlocProvider(create: (context) => lc<ThemeCubit>())], child: child);
+    return MultiBlocProvider(providers: [BlocProvider(create: (context) => sl<ThemeCubit>())], child: child);
   }
 }

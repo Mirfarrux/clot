@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class NavigationScreen extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -23,7 +24,10 @@ class NavigationScreen extends StatelessWidget {
           );
         },
         selectedItemColor: AppColors.mainBlack,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.sp),
+        selectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12.sp,
+        ),
         items: [
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -36,7 +40,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Home",
+            label: "Home".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -49,7 +53,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Notification",
+            label: "Notification".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -62,7 +66,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Orders",
+            label: "Orders".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -75,7 +79,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Profile",
+            label: "Profile".tr(),
           ),
         ],
       ),

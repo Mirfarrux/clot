@@ -38,8 +38,19 @@
   "full_name": "Full Name",
   "cancel": "Cancel",
   "save": "Save",
-  "Home": "Home",
-  "Notification": "Notification",
-  "Orders": "Orders",
-  "Profile": "Profile"
+  "home": "Home",
+  "notification": "Notification",
+  "orders": "Orders",
+  "choose_location": "Choose Location",
+  "confirm_location": "Confirm Location",
+  "address_not_found": "Address not found",
+  "my_addresses": "My Addresses",
+  "no_addresses": "No addresses yet",
+  "add_address": "Add Address",
+  "title": "Title",
+  "full_address": "Full Address",
+  "select_from_map": "Select from Map",
+  "view_on_map": "View on Map",
+  "edit_address": "Edit Address",
+  "address_added": "Address added"
 }

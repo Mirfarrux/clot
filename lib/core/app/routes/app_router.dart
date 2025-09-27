@@ -3,7 +3,7 @@ import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:clot/features/notification/screens/notification_screen.dart';
 import 'package:clot/features/orders/presentation/screens/order_screen.dart';
-import 'package:clot/features/profile/presentation/screens/address_screen.dart';
+import 'package:clot/features/address/presentation/screens/address_screen.dart';
 import 'package:clot/features/profile/presentation/screens/help_screen.dart';
 import 'package:clot/features/profile/presentation/screens/payment_screen.dart';
 import 'package:clot/features/profile/presentation/screens/profile_screen.dart';

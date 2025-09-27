@@ -1,5 +1,13 @@
 import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
 import 'package:clot/core/app/cache/cache_helper.dart';
+import 'package:clot/features/address/data/repository/address_repository_impl.dart';
+import 'package:clot/features/address/data/source/address_remote_data_source.dart';
+import 'package:clot/features/address/domain/repository/address_repository.dart';
+import 'package:clot/features/address/domain/usecases/add_address_usecase.dart';
+import 'package:clot/features/address/domain/usecases/delete_address_usecase.dart';
+import 'package:clot/features/address/domain/usecases/get_addresses_usecase.dart';
+import 'package:clot/features/address/domain/usecases/update_address_usecase.dart';
+import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 import 'package:clot/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:clot/features/auth/data/source/auth_data_source.dart';
 import 'package:clot/features/auth/domain/repository/auth_repository.dart';

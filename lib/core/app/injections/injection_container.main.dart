@@ -48,4 +48,24 @@ Future<void> _initDependencies() async {
   // UseCases
   sl.registerLazySingleton(() => GetUserUsecase(sl()));
   sl.registerLazySingleton(() => UpdateUserUsecase(sl()));
+
+  // ================== Address ==================
+  // Data source
+  sl.registerLazySingleton<AddressRemoteDataSource>(
+    () => AddressRemoteDataSourceImpl(FirebaseFirestore.instance),
+  );
+
+  // Repository
+  sl.registerLazySingleton<AddressRepository>(
+    () => AddressRepositoryImpl(sl()),
+  );
+
+  // Usecases
+  sl.registerLazySingleton(() => AddAddressUsecase(sl()));
+  sl.registerLazySingleton(() => GetAddressesUsecase(sl()));
+  sl.registerLazySingleton(() => UpdateAddressUsecase(sl()));
+  sl.registerLazySingleton(() => DeleteAddressUsecase(sl()));
+
+  // Bloc
+  sl.registerFactory(() => AddressBloc(sl(), sl(), sl(), sl()));
 }

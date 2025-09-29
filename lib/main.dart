@@ -1,6 +1,7 @@
 import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
+import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
 import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
@@ -24,7 +25,7 @@ Future<void> main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('uz'), Locale('ru')],
       path: 'assets/translations',
-      fallbackLocale:  Locale('en'),
+      fallbackLocale: Locale('en'),
       child: BlocScope(
         child: MultiBlocProvider(
           providers: [
@@ -33,6 +34,8 @@ Future<void> main() async {
               create: (_) =>
                   ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
             ),
+            BlocProvider(create: (_) => AddressBloc(sl(), sl(), sl(), sl())),
+            BlocProvider(create: (_) => sl<ThemeCubit>()),
           ],
           child: const OverlaySupport.global(child: MyApp()),
         ),
@@ -57,8 +60,9 @@ class MyApp extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               theme: ThemeData(
                 brightness: Brightness.light,
-                colorScheme:
-                    ColorScheme.fromSeed(seedColor: AppColors.deepPurple),
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColors.deepPurple,
+                ),
               ),
               darkTheme: ThemeData(
                 brightness: Brightness.dark,
@@ -67,7 +71,7 @@ class MyApp extends StatelessWidget {
                   brightness: Brightness.dark,
                 ),
               ),
-              themeMode: state.themeMode, 
+              themeMode: state.themeMode,
               localizationsDelegates: context.localizationDelegates,
               supportedLocales: context.supportedLocales,
               locale: context.locale,

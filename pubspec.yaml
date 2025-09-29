@@ -31,12 +31,16 @@ dependencies:
   get_it: ^8.2.0
   dartz: ^0.10.1
   overlay_support: ^2.1.0
-  another_flushbar: ^1.12.32
+  another_flushbar: ^1.12.30
   geocoding: ^4.0.0
   image_picker: ^1.2.0
   flutter_localizations:
     sdk: flutter
   easy_localization: ^3.0.8
+  google_maps: ^8.2.0
+  uuid: ^4.5.1
+  google_maps_flutter: ^2.13.1
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

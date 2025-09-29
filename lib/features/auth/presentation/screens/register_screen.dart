@@ -47,7 +47,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      backgroundColor: AppColors.mainWhite,
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(20.sp),

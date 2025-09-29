@@ -40,7 +40,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Home".tr(),
+            label: "home".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -53,7 +53,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Notification".tr(),
+            label: "notification".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -66,7 +66,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Orders".tr(),
+            label: "orders".tr(),
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
@@ -79,7 +79,7 @@ class NavigationScreen extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-            label: "Profile".tr(),
+            label: "profile".tr(),
           ),
         ],
       ),

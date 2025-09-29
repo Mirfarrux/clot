@@ -38,8 +38,19 @@
   "full_name": "To'liq ism",
   "cancel": "Bekor qilish",
   "save": "Saqlash",
-  "Home": "Bosh sahifa",
-  "Notification": "Xabarlar",
-  "Orders": "Buyurtmalar",
-  "Profile": "Profil"
+  "home": "Bosh sahifa",
+  "notification": "Xabarlar",
+  "orders": "Buyurtmalar",
+  "choose_location": "Joyni tanlang",
+  "confirm_location": "Joylashuvni tasdiqlash",
+  "address_not_found": "Manzil topilmadi",
+  "my_addresses": "Mening manzillarim",
+  "no_addresses": "Hozircha manzillar yo‘q",
+  "add_address": "Manzil qo‘shish",
+  "title": "Nom",
+  "full_address": "To‘liq manzil",
+  "select_from_map": "Xaritadan tanlash",
+  "view_on_map":"Xaritada ko‘rish",
+  "edit_address":"Manzilni tahrirlash",
+  "address_added": "Manzil qo'shildi"
 }

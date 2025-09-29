@@ -206,18 +206,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: RichText(
                         text: TextSpan(
                           text: LocaleKeys.dontHaveAccount.tr(),
-                          style: TextStyle(
-                            color: AppColors.black54,
-                            fontSize: 16.sp,
-                          ),
+                          style: TextStyle(fontSize: 15.sp),
                           children: [
                             TextSpan(
-                              text: " ${LocaleKeys.register.tr()}",
+                              text: "${LocaleKeys.register.tr()} ",
                               style: TextStyle(
-                                color: AppColors.mainBlack,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1,
-                                fontSize: 16.sp,
+                                fontSize: 17.sp,
                               ),
                               recognizer: TapGestureRecognizer()
                                 ..onTap = () {
@@ -231,29 +227,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     SizedBox(height: 20.h),
                     Row(
                       children: [
-                        const Expanded(
-                          child: Divider(
-                            color: AppColors.black54,
-                            thickness: 1,
-                          ),
-                        ),
+                        const Expanded(child: Divider(thickness: 1)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 10.w),
                           child: Text(
                             LocaleKeys.orContinueWith.tr(),
                             style: TextStyle(
-                              color: AppColors.black54,
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                        Expanded(
-                          child: Divider(
-                            color: AppColors.black54,
-                            thickness: 1,
-                          ),
-                        ),
+                        Expanded(child: Divider(thickness: 1)),
                       ],
                     ),
                     SizedBox(height: 20.h),

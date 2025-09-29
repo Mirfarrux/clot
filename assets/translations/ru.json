@@ -52,6 +52,10 @@
   "select_from_map": "Выбрать на карте",
   "view_on_map": "Посмотреть на карте",
   "edit_address":"Редактировать адрес",
-  "address_added": "Адрес добавлен"
-
+  "address_added": "Адрес добавлен",
+  "my_payments":"Мои платежи",
+  "add_new_payment": "Добавить новую карту",
+  "add_card": "Добавить карту",
+  "no_cards": "Карт нет",
+  "delete": "Удалить"
 }

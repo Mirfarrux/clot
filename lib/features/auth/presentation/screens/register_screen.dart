@@ -236,18 +236,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: RichText(
                         text: TextSpan(
                           text: LocaleKeys.alreadyHaveAccount.tr(),
-                          style: TextStyle(
-                            color: AppColors.black54,
-                            fontSize: 16.sp,
-                          ),
+                          style: TextStyle(fontSize: 16.sp),
                           children: [
                             TextSpan(
                               text: " ${LocaleKeys.login.tr()}",
                               style: TextStyle(
-                                color: AppColors.mainBlack,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1,
-                                fontSize: 16.sp,
+                                fontSize: 17.sp,
                               ),
                               recognizer: TapGestureRecognizer()
                                 ..onTap = () {

@@ -18,6 +18,9 @@ class AddressScreen extends StatefulWidget {
 }
 
 class _AddressScreenState extends State<AddressScreen> {
+  double? selectedLat;
+  double? selectedLng;
+
   @override
   void initState() {
     super.initState();
@@ -99,7 +102,7 @@ class _AddressScreenState extends State<AddressScreen> {
           } else if (state is AddressError) {
             return Center(child: Text("error".tr(args: [state.message])));
           }
-          return const SizedBox();
+          return SizedBox();
         },
       ),
       floatingActionButton: FloatingActionButton(
@@ -148,18 +151,23 @@ class _AddressScreenState extends State<AddressScreen> {
               SizedBox(height: 10.h),
               ElevatedButton.icon(
                 onPressed: () async {
-                  final selectedAddress = await Navigator.push<String>(
+                  final result = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => MapScreen()),
+                    MaterialPageRoute(builder: (_) => const MapScreen()),
                   );
-                  if (selectedAddress != null) {
-                    addrCtrl.text = selectedAddress;
+
+                  if (result != null) {
+                    addrCtrl.text = result['address'] ?? '';
+                    setState(() {
+                      selectedLat = result['latitude'];
+                      selectedLng = result['longitude'];
+                    });
                   }
                 },
-                icon: const Icon(Icons.map),
+                icon: Icon(Icons.map),
                 label: Text(
                   "select_from_map".tr(),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -173,28 +181,18 @@ class _AddressScreenState extends State<AddressScreen> {
               onPressed: () {
                 if (uid != null) {
                   final newAddress = AddressEntity(
-                    id: const Uuid().v4(),
+                    id: Uuid().v4(),
                     userId: uid,
                     title: titleCtrl.text,
                     fullAddress: addrCtrl.text,
+                    lat: selectedLat,
+                    lng: selectedLng,
                   );
                   context.read<AddressBloc>().add(CreateAddress(newAddress));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        "address_added".tr(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15.sp,
-                        ),
-                      ),
+                      content: Text("address_added".tr()),
                       backgroundColor: AppColors.deepPurple,
-                      behavior: SnackBarBehavior.floating,
-                      margin: EdgeInsets.all(15.sp),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      duration: Duration(seconds: 2),
                     ),
                   );
                 }
@@ -223,10 +221,10 @@ class _AddressScreenState extends State<AddressScreen> {
               Text(address.fullAddress),
               SizedBox(height: 15.h),
               ElevatedButton.icon(
-                icon: const Icon(Icons.map),
+                icon: Icon(Icons.map),
                 label: Text(
                   "view_on_map".tr(),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 onPressed: () {
                   if (address.lat != null && address.lng != null) {

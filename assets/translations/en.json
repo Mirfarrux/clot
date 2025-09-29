@@ -52,5 +52,10 @@
   "select_from_map": "Select from Map",
   "view_on_map": "View on Map",
   "edit_address": "Edit Address",
-  "address_added": "Address added"
+  "address_added": "Address added",
+  "my_payments":"Mening to'lovlarim",
+  "add_new_payment": "Add new payment card",
+  "add_card": "Add Card",
+  "no_cards": "No cards available",
+  "delete": "Delete"
 }

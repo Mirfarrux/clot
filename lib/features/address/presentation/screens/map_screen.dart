@@ -97,7 +97,7 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           GoogleMap(
             initialCameraPosition: CameraPosition(
-              target: widget.initialLatLng ??  LatLng(41.2995, 69.2401),
+              target: widget.initialLatLng ?? LatLng(41.2995, 69.2401),
               zoom: 14,
             ),
             onMapCreated: (controller) {
@@ -123,7 +123,7 @@ class _MapScreenState extends State<MapScreen> {
                 ? {}
                 : {
                     Marker(
-                      markerId:  MarkerId("selected"),
+                      markerId: MarkerId("selected"),
                       position: _selectedLatLng!,
                     ),
                   },
@@ -163,13 +163,22 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                   onPressed: () {
-                    if (_address != null) {
-                      Navigator.pop(context, _address);
+                    if (_selectedLatLng != null && _address != null) {
+                      Navigator.pop(context, {
+                        'address': _address,
+                        'latitude': _selectedLatLng!.latitude,
+                        'longitude': _selectedLatLng!.longitude,
+                      });
+                    } else if (_selectedLatLng != null) {
+                      Navigator.pop(context, {
+                        'latitude': _selectedLatLng!.latitude,
+                        'longitude': _selectedLatLng!.longitude,
+                      });
                     } else {
                       Navigator.pop(context);
                     }
                   },
-                  icon: const Icon(Icons.check),
+                  icon: Icon(Icons.check),
                   label: Text(
                     "confirm_location".tr(),
                     style: TextStyle(fontSize: 16.sp),

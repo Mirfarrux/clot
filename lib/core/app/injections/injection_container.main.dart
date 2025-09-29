@@ -10,6 +10,7 @@ Future<void> initInjection() async {
 
 Future<void> _initCache() async {
   final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton(() => prefs); 
   sl.registerLazySingleton(() => CacheHelper(prefs));
 }
 
@@ -68,4 +69,14 @@ Future<void> _initDependencies() async {
 
   // Bloc
   sl.registerFactory(() => AddressBloc(sl(), sl(), sl(), sl()));
+
+  // ================== Payment ==================
+  // Data Source
+  sl.registerLazySingleton(() => PaymentDataSource(sl()));
+
+  // Repository
+  sl.registerLazySingleton<PaymentRepository>(() => PaymentRepositoryImpl(sl()));
+  
+  // Bloc
+  sl.registerFactory(() => PaymentBloc(sl()));
 }

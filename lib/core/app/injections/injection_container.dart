@@ -17,6 +17,12 @@ import 'package:clot/features/home/data/sources/product_remote_data_source.dart'
 import 'package:clot/features/home/domain/repos/product_repository.dart';
 import 'package:clot/features/home/domain/usecases/get_products.dart';
 import 'package:clot/features/home/domain/usecases/get_products_by_category.dart';
+import 'package:clot/features/payment/data/repository/payment_repository_impl.dart';
+import 'package:clot/features/payment/domain/repository/payment_repository.dart';
+import 'package:clot/features/payment/domain/usecases/add_card_usecase.dart';
+import 'package:clot/features/payment/domain/usecases/get_cards_usecase.dart';
+import 'package:clot/features/payment/domain/usecases/remove_card_usecase.dart';
+import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:clot/features/profile/data/repository/profile_repository_impl.dart';
 import 'package:clot/features/profile/data/source/profile_remote_data_source.dart';
 import 'package:clot/features/profile/domain/repository/profile_repository.dart';

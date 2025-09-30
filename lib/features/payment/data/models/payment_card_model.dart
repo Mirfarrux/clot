@@ -1,31 +1,30 @@
-class PaymentCardModel {
-  final String id;
-  final String cardHolder;
-  final String cardNumber;
-  final String expiry;
-  final bool isDefault;
+import 'package:clot/features/payment/domain/entities/payment_entity.dart';
 
-  PaymentCardModel({
-    required this.id,
-    required this.cardHolder,
-    required this.cardNumber,
-    required this.expiry,
-    required this.isDefault,
+class PaymentCardModel extends PaymentEntity {
+  const PaymentCardModel({
+    required super.id,
+    required super.cardHolder,
+    required super.cardNumber,
+    required super.expiry,
+    required super.isDefault,
   });
 
-  PaymentCardModel copyWith({
-    String? id,
-    String? cardHolder,
-    String? cardNumber,
-    String? expiry,
-    bool? isDefault,
-  }) {
+  factory PaymentCardModel.fromMap(Map<String, dynamic> map, String docId) {
     return PaymentCardModel(
-      id: id ?? this.id,
-      cardHolder: cardHolder ?? this.cardHolder,
-      cardNumber: cardNumber ?? this.cardNumber,
-      expiry: expiry ?? this.expiry,
-      isDefault: isDefault ?? this.isDefault,
+      id: docId,
+      cardHolder: map['cardHolder'] as String,
+      cardNumber: map['cardNumber'] as String,
+      expiry: map['expiry'] as String,
+      isDefault: map['isDefault'] as bool? ?? false,
     );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'cardHolder': cardHolder,
+      'cardNumber': cardNumber,
+      'expiry': expiry,
+      'isDefault': isDefault,
+    };
   }
 }

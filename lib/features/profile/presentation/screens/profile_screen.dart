@@ -25,7 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   File? _pickedImage;
   final ImagePicker _picker = ImagePicker();
-  String selectedLanguage = 'EN';
+  String selectedLanguage = 'UZ';
 
   @override
   void initState() {
@@ -255,7 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 30.h),
                         GestureDetector(
                           onTap: () {
-                            context.pop();
+                            context.push("/login");
                           },
                           child: Container(
                             width: double.infinity,

@@ -11,11 +11,12 @@ class PaymentDataSource {
 
   Future<List<PaymentCardModel>> getCards() async {
     final raw = preferences.getString(_key);
-    if (raw == null) {
-      return [];
-    }
-    final List list = json.decode(raw) as List;
-    return list.map((e) => _fromMap(e)).toList();
+    if (raw == null) return [];
+
+    final List<dynamic> list = json.decode(raw) as List<dynamic>;
+    return list
+        .map((e) => _fromMap(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<void> saveCards(List<PaymentCardModel> cards) async {
@@ -24,18 +25,18 @@ class PaymentDataSource {
   }
 
   Map<String, dynamic> _toMap(PaymentCardModel card) => {
-    'id': card.id,
-    'cardHolder': card.cardHolder,
-    'cardNumber': card.cardNumber,
-    'expiry': card.expiry,
-    'isDefault': card.isDefault,
-  };
+        'id': card.id,
+        'cardHolder': card.cardHolder,
+        'cardNumber': card.cardNumber,
+        'expiry': card.expiry,
+        'isDefault': card.isDefault,
+      };
 
-  PaymentCardModel _fromMap(Map<String, dynamic> method) => PaymentCardModel(
-    id: method['id'],
-    cardHolder: method['cardHolder'],
-    cardNumber: method['cardNumber'],
-    expiry: method['expiry'],
-    isDefault: method['isDefault'] ?? false,
-  );
+  PaymentCardModel _fromMap(Map<String, dynamic> json) => PaymentCardModel(
+        id: json['id'] as String,
+        cardHolder: json['cardHolder'] as String,
+        cardNumber: json['cardNumber'] as String,
+        expiry: json['expiry'] as String,
+        isDefault: json['isDefault'] as bool? ?? false,
+      );
 }

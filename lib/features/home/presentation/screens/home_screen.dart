@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView( 
+        child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -71,7 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const TopSellingScreen(isFlashSaleOnly: true),
+                              builder: (_) =>
+                                  const TopSellingScreen(isFlashSaleOnly: true),
                             ),
                           );
                         },
@@ -106,17 +107,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Top Selling',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Top Selling',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     TextButton(
                       onPressed: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const TopSellingScreen(isFlashSaleOnly: true),
+                            builder: (_) =>
+                                const TopSellingScreen(isFlashSaleOnly: true),
                           ),
                         );
-                        context.read<ProductBloc>().add(LoadAllProducts());
+                        if (context.mounted) {
+                          context.read<ProductBloc>().add(LoadAllProducts());
+                        }
                       },
                       child: const Text("See All"),
                     ),
@@ -136,7 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             .toList();
 
                         if (flashSaleProducts.isEmpty) {
-                          return const Center(child: Text('No flash sale products'));
+                          return const Center(
+                            child: Text('No flash sale products'),
+                          );
                         }
 
                         return ListView.builder(
@@ -157,9 +168,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                       child: Image.network(
                                         p.images.first,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return const Center(child: Icon(Icons.broken_image));
-                                        },
+                                        errorBuilder:
+                                            (context, error, stackTrace) {
+                                              return const Center(
+                                                child: Icon(Icons.broken_image),
+                                              );
+                                            },
                                       ),
                                     ),
                                   ),
@@ -172,7 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   Text(
                                     '${p.price.toStringAsFixed(0)} so\'m',
-                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ],
                               ),

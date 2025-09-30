@@ -1,23 +1,31 @@
-import 'package:clot/features/payment/data/models/payment_card_model.dart';
-import 'package:clot/features/payment/domain/repository/payment_repository.dart';
+import 'package:clot/features/payment/domain/entities/payment_entity.dart';
+import 'package:clot/features/payment/domain/usecases/add_card_usecase.dart';
+import 'package:clot/features/payment/domain/usecases/get_cards_usecase.dart';
+import 'package:clot/features/payment/domain/usecases/remove_card_usecase.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'payment_event.dart';
 part 'payment_state.dart';
 
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
-  final PaymentRepository repository;
-  PaymentBloc(this.repository) : super(PaymentInitial()) {
+  final GetCardsUsecase getCards;
+  final AddCardUsecase addCard;
+  final RemoveCardUsecase removeCard;
+
+  PaymentBloc({
+    required this.getCards,
+    required this.addCard,
+    required this.removeCard,
+  }) : super(PaymentInitial()) {
     on<LoadCards>(_onLoad);
     on<AddCardEvent>(_onAdd);
     on<RemoveCardEvent>(_onRemove);
-    on<SetDefaultCardEvent>(_onSetDefault);
   }
 
   Future<void> _onLoad(LoadCards event, Emitter<PaymentState> emit) async {
     emit(PaymentLoading());
     try {
-      final cards = await repository.getCards();
+      final cards = await getCards();
       emit(PaymentLoaded(cards));
     } catch (ex) {
       emit(PaymentError(ex.toString()));
@@ -26,8 +34,8 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
 
   Future<void> _onAdd(AddCardEvent event, Emitter<PaymentState> emit) async {
     try {
-      await repository.addCard(event.card);
-      final cards = await repository.getCards();
+      await addCard(event.card);
+      final cards = await getCards();
       emit(PaymentLoaded(cards));
     } catch (ex) {
       emit(PaymentError(ex.toString()));
@@ -39,24 +47,12 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     Emitter<PaymentState> emit,
   ) async {
     try {
-      await repository.removeCard(event.id);
-      final cards = await repository.getCards();
+      await removeCard(event.id);
+      final cards = await getCards();
       emit(PaymentLoaded(cards));
     } catch (ex) {
       emit(PaymentError(ex.toString()));
     }
   }
 
-  Future<void> _onSetDefault(
-    SetDefaultCardEvent event,
-    Emitter<PaymentState> emit,
-  ) async {
-    try {
-      await repository.setDefaultCard(event.id);
-      final cards = await repository.getCards();
-      emit(PaymentLoaded(cards));
-    } catch (ex) {
-      emit(PaymentError(ex.toString()));
-    }
-  }
 }

@@ -10,7 +10,7 @@ Future<void> initInjection() async {
 
 Future<void> _initCache() async {
   final prefs = await SharedPreferences.getInstance();
-  sl.registerLazySingleton(() => prefs); 
+  sl.registerLazySingleton(() => prefs);
   sl.registerLazySingleton(() => CacheHelper(prefs));
 }
 
@@ -65,4 +65,42 @@ Future<void> _initDependencies() async {
   sl.registerLazySingleton(() => GetProducts(sl()));
   sl.registerLazySingleton(() => GetProductsByCategory(sl()));
 
+  // ================== ADDRESS ==================
+  // DataSources
+  sl.registerLazySingleton<AddressRemoteDataSource>(
+    () => AddressRemoteDataSourceImpl(sl()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<AddressRepository>(
+    () => AddressRepositoryImpl(sl()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton(() => AddAddressUsecase(sl()));
+  sl.registerLazySingleton(() => DeleteAddressUsecase(sl()));
+  sl.registerLazySingleton(() => GetAddressesUsecase(sl()));
+  sl.registerLazySingleton(() => UpdateAddressUsecase(sl()));
+
+  // Bloc
+  sl.registerFactory(() => AddressBloc(sl(), sl(), sl(), sl()));
+
+  // ================== PAYMENT ==================
+  // Repository
+  sl.registerLazySingleton<PaymentRepository>(
+    () => PaymentRepositoryImpl(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+
+  // Usecases
+  sl.registerLazySingleton(() => GetCardsUsecase(sl()));
+  sl.registerLazySingleton(() => AddCardUsecase(sl()));
+  sl.registerLazySingleton(() => RemoveCardUsecase(sl()));
+
+  // Bloc
+  sl.registerFactory(
+    () => PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
+  );
 }

@@ -1,45 +1,45 @@
 import 'package:clot/features/payment/data/models/payment_card_model.dart';
-import 'package:clot/features/payment/data/sources/payment_data_source.dart';
+import 'package:clot/features/payment/domain/entities/payment_entity.dart';
 import 'package:clot/features/payment/domain/repository/payment_repository.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class PaymentRepositoryImpl implements PaymentRepository {
-  final PaymentDataSource local;
+  final FirebaseFirestore firestore;
+  final FirebaseAuth auth;
 
-  PaymentRepositoryImpl(this.local);
+  PaymentRepositoryImpl({required this.firestore, required this.auth});
 
-  @override
-  Future<void> addCard(PaymentCardModel card) async {
-    final cards = await local.getCards();
-    final newCard = card;
-    final updated = [
-      ...cards.map((e) => e.copyWith(isDefault: false)),
-      newCard,
-    ];
-    await local.saveCards(updated);
+  CollectionReference<Map<String, dynamic>> _cardsRef() {
+    final user = auth.currentUser;
+    if (user == null) {
+      throw Exception("User not authenticated");
+    }
+    return firestore.collection('users').doc(user.uid).collection('cards');
   }
 
   @override
-  Future<List<PaymentCardModel>> getCards() {
-    return local.getCards();
+  Future<List<PaymentCardModel>> getCards() async {
+    final snapshot = await _cardsRef().get();
+    return snapshot.docs
+        .map((doc) => PaymentCardModel.fromMap(doc.data(), doc.id))
+        .toList();
+  }
+
+  @override
+  Future<void> addCard(PaymentEntity card) async {
+    final model = PaymentCardModel(
+      id: card.id,
+      cardHolder: card.cardHolder,
+      cardNumber: card.cardNumber,
+      expiry: card.expiry,
+      isDefault: card.isDefault,
+    );
+    await _cardsRef().add(model.toMap());
   }
 
   @override
   Future<void> removeCard(String id) async {
-    final cards = await local.getCards();
-    final filtered = cards.where((element) => element.id != id).toList();
-    final hasDefault = filtered.any((element) => element.isDefault);
-    if (!hasDefault && filtered.isNotEmpty) {
-      filtered[0] = filtered[0].copyWith(isDefault: true);
-    }
-    await local.saveCards(filtered);
-  }
-
-  @override
-  Future<void> setDefaultCard(String id) async {
-    final cards = await local.getCards();
-    final updated = cards
-        .map((e) => e.copyWith(isDefault: e.id == id))
-        .toList();
-    await local.saveCards(updated);
+    await _cardsRef().doc(id).delete();
   }
 }

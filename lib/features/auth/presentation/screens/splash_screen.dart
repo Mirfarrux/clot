@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:clot/core/app/recources/styles/app_color.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -33,8 +34,11 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
 
     Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        context.go("/login");
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        context.push('/home');
+      } else {
+        context.push('/login');
       }
     });
   }
@@ -49,7 +53,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration:  BoxDecoration(color: AppColors.blue),
+        decoration: BoxDecoration(color: AppColors.blue),
         child: Center(
           child: FadeTransition(
             opacity: _fadeAnimation,
@@ -59,7 +63,7 @@ class _SplashScreenState extends State<SplashScreen>
                 Container(
                   width: 90.w,
                   height: 90.h,
-                  decoration:  BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.mainWhite,
                     shape: BoxShape.circle,
                   ),

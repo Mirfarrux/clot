@@ -7,7 +7,7 @@ class PaymentInitial extends PaymentState {}
 class PaymentLoading extends PaymentState {}
 
 class PaymentLoaded extends PaymentState {
-  final List<PaymentCardModel> cards;
+  final List<PaymentEntity> cards;
   PaymentLoaded(this.cards);
 }
 

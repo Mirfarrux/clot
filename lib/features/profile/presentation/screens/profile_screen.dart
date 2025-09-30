@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
 import 'package:clot/core/app/bloc/theme_bloc/theme_state.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
-import 'package:clot/features/auth/data/source/auth_data_source.dart';
-import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/profile/domain/entities/user_entity.dart';
 import 'package:clot/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:clot/features/profile/presentation/widgets/profile_menu_item.dart';
@@ -13,6 +11,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -26,7 +25,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   File? _pickedImage;
   final ImagePicker _picker = ImagePicker();
-  AuthDataSource authDataSource = AuthDataSource(FirebaseAuth.instance);
   String selectedLanguage = 'EN';
 
   @override
@@ -36,12 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (uid != null) {
       context.read<ProfileBloc>().add(LoadProfile(uid));
     } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {});
     }
   }
 
@@ -124,8 +117,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: AppColors.mainGrey,
                             borderRadius: BorderRadius.circular(10.r),
+                            border: Border.all(
+                              color: AppColors.deepPurple,
+                              width: 1.5,
+                            ),
                           ),
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.w,
@@ -197,8 +193,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: double.infinity,
                           height: 55.h,
                           decoration: BoxDecoration(
-                            color: AppColors.mainGrey,
                             borderRadius: BorderRadius.circular(10.r),
+                            border: Border.all(
+                              color: AppColors.deepPurple,
+                              width: 1.5,
+                            ),
                           ),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
@@ -241,11 +240,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       selectedLanguage = value;
                                     });
                                     if (value == 'UZ') {
-                                      context.setLocale(const Locale('uz'));
+                                      context.setLocale(Locale('uz'));
                                     } else if (value == 'RU') {
-                                      context.setLocale(const Locale('ru'));
+                                      context.setLocale(Locale('ru'));
                                     } else {
-                                      context.setLocale(const Locale('en'));
+                                      context.setLocale(Locale('en'));
                                     }
                                   },
                                 ),
@@ -256,7 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 30.h),
                         GestureDetector(
                           onTap: () {
-                            authDataSource.logout();
+                            context.pop();
                           },
                           child: Container(
                             width: double.infinity,
@@ -283,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               }
-              return const SizedBox();
+              return SizedBox();
             },
           ),
         );

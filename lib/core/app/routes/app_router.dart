@@ -3,9 +3,10 @@ import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:clot/features/notification/screens/notification_screen.dart';
 import 'package:clot/features/orders/presentation/screens/order_screen.dart';
-import 'package:clot/features/profile/presentation/screens/address_screen.dart';
+import 'package:clot/features/address/presentation/screens/address_screen.dart';
+import 'package:clot/features/payment/presentation/screens/add_card_screen.dart';
 import 'package:clot/features/profile/presentation/screens/help_screen.dart';
-import 'package:clot/features/profile/presentation/screens/payment_screen.dart';
+import 'package:clot/features/payment/presentation/screens/payment_screen.dart';
 import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
 import 'package:clot/features/profile/presentation/screens/support_screen.dart';
 import 'package:clot/features/profile/presentation/screens/wishlist_screen.dart';
@@ -30,6 +31,24 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/address',
+      builder: (context, state) => const AddressScreen(),
+    ),
+    GoRoute(
+      path: '/wishlist',
+      builder: (context, state) => const WishlistScreen(),
+    ),
+    GoRoute(
+      path: '/payment',
+      builder: (context, state) => const PaymentScreen(),
+    ),
+    GoRoute(path: '/cart', builder: (context, state) => const AddCardScreen()),
+    GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
+    GoRoute(
+      path: '/support',
+      builder: (context, state) => const SupportScreen(),
     ),
 
     StatefulShellRoute.indexedStack(
@@ -68,26 +87,6 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/profile',
               builder: (context, state) => const ProfileScreen(),
-            ),
-            GoRoute(
-              path: '/address',
-              builder: (context, state) => const AddressScreen(),
-            ),
-            GoRoute(
-              path: '/wishlist',
-              builder: (context, state) => const WishlistScreen(),
-            ),
-            GoRoute(
-              path: '/payment',
-              builder: (context, state) => const PaymentScreen(),
-            ),
-            GoRoute(
-              path: '/help',
-              builder: (context, state) => const HelpScreen(),
-            ),
-            GoRoute(
-              path: '/support',
-              builder: (context, state) => const SupportScreen(),
             ),
           ],
         ),

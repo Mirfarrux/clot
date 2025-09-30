@@ -10,6 +10,7 @@ Future<void> initInjection() async {
 
 Future<void> _initCache() async {
   final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton(() => prefs); 
   sl.registerLazySingleton(() => CacheHelper(prefs));
 }
 
@@ -63,4 +64,5 @@ Future<void> _initDependencies() async {
   // UseCases
   sl.registerLazySingleton(() => GetProducts(sl()));
   sl.registerLazySingleton(() => GetProductsByCategory(sl()));
+
 }

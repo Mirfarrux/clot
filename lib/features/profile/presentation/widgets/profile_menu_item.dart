@@ -25,8 +25,8 @@ class ProfileMenuItem extends StatelessWidget {
         width: double.infinity,
         height: 55.h,
         decoration: BoxDecoration(
-          color: AppColors.mainGrey,
           borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: AppColors.deepPurple, width: 1.5),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),

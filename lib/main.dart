@@ -25,7 +25,7 @@ Future<void> main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('uz'), Locale('ru')],
       path: 'assets/translations',
-      fallbackLocale:  Locale('en'),
+      fallbackLocale: Locale('en'),
       child: BlocScope(
         child: MultiBlocProvider(
           providers: [
@@ -62,8 +62,9 @@ class MyApp extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               theme: ThemeData(
                 brightness: Brightness.light,
-                colorScheme:
-                    ColorScheme.fromSeed(seedColor: AppColors.deepPurple),
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColors.deepPurple,
+                ),
               ),
               darkTheme: ThemeData(
                 brightness: Brightness.dark,
@@ -72,7 +73,7 @@ class MyApp extends StatelessWidget {
                   brightness: Brightness.dark,
                 ),
               ),
-              themeMode: state.themeMode, 
+              themeMode: state.themeMode,
               localizationsDelegates: context.localizationDelegates,
               supportedLocales: context.supportedLocales,
               locale: context.locale,

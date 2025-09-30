@@ -50,33 +50,19 @@ Future<void> _initDependencies() async {
   sl.registerLazySingleton(() => GetUserUsecase(sl()));
   sl.registerLazySingleton(() => UpdateUserUsecase(sl()));
 
-  // ================== Address ==================
-  // Data source
-  sl.registerLazySingleton<AddressRemoteDataSource>(
-    () => AddressRemoteDataSourceImpl(FirebaseFirestore.instance),
+  // ================== HOME ==================
+  // DataSources
+  sl.registerLazySingleton<ProductRemoteDataSource>(
+    () => ProductRemoteDataSourceImpl(sl()),
   );
 
   // Repository
-  sl.registerLazySingleton<AddressRepository>(
-    () => AddressRepositoryImpl(sl()),
+  sl.registerLazySingleton<ProductRepository>(
+    () => ProductRepositoryImpl(sl()),
   );
 
-  // Usecases
-  sl.registerLazySingleton(() => AddAddressUsecase(sl()));
-  sl.registerLazySingleton(() => GetAddressesUsecase(sl()));
-  sl.registerLazySingleton(() => UpdateAddressUsecase(sl()));
-  sl.registerLazySingleton(() => DeleteAddressUsecase(sl()));
+  // UseCases
+  sl.registerLazySingleton(() => GetProducts(sl()));
+  sl.registerLazySingleton(() => GetProductsByCategory(sl()));
 
-  // Bloc
-  sl.registerFactory(() => AddressBloc(sl(), sl(), sl(), sl()));
-
-  // ================== Payment ==================
-  // Data Source
-  sl.registerLazySingleton(() => PaymentDataSource(sl()));
-
-  // Repository
-  sl.registerLazySingleton<PaymentRepository>(() => PaymentRepositoryImpl(sl()));
-  
-  // Bloc
-  sl.registerFactory(() => PaymentBloc(sl()));
 }

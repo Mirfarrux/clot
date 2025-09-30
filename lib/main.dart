@@ -1,6 +1,7 @@
 import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
+import 'package:clot/features/home/presentation/bloc/product_bloc.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
 import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
@@ -32,6 +33,10 @@ Future<void> main() async {
             BlocProvider(
               create: (_) =>
                   ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
+            ),
+            BlocProvider(
+              create: (_) =>
+                 ProductBloc(getProducts: sl(), getProductsByCategory: sl())
             ),
           ],
           child: const OverlaySupport.global(child: MyApp()),

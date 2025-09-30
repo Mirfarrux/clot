@@ -48,4 +48,19 @@ Future<void> _initDependencies() async {
   // UseCases
   sl.registerLazySingleton(() => GetUserUsecase(sl()));
   sl.registerLazySingleton(() => UpdateUserUsecase(sl()));
+
+  // ================== HOME ==================
+  // DataSources
+  sl.registerLazySingleton<ProductRemoteDataSource>(
+    () => ProductRemoteDataSourceImpl(sl()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<ProductRepository>(
+    () => ProductRepositoryImpl(sl()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton(() => GetProducts(sl()));
+  sl.registerLazySingleton(() => GetProductsByCategory(sl()));
 }

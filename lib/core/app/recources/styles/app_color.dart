@@ -19,6 +19,7 @@ class AppColors {
   static const Color teal = Color(0xFF009688);
   static const Color mainPurple = Color(0xFF8E6CEF);
   static const Color mainGrey = Color(0xFFF4F4F4);
+  static const Color mainBlue = Color(0xFF00BFFF);
 
   static adaptiveTextColor(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark

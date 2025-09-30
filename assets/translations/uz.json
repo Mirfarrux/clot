@@ -57,5 +57,8 @@
   "add_new_payment": "Yangi karta qo‘shish",
   "add_card": "Karta qo‘shish",
   "no_cards": "Kartalar mavjud emas",
-  "delete": "O‘chirish"
+  "delete": "O‘chirish",
+  "help_support": "Yordam chat",
+  "error_occurred": "Xato yuz berdi: {}",
+  "type_message": "Xabaringizni yozing..."
 }

@@ -6,7 +6,7 @@ import 'package:clot/features/notification/screens/notification_screen.dart';
 import 'package:clot/features/orders/presentation/screens/order_screen.dart';
 import 'package:clot/features/address/presentation/screens/address_screen.dart';
 import 'package:clot/features/payment/presentation/screens/add_card_screen.dart';
-import 'package:clot/features/profile/presentation/screens/help_screen.dart';
+import 'package:clot/features/help/presentation/screens/help_screen.dart';
 import 'package:clot/features/payment/presentation/screens/payment_screen.dart';
 import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
 import 'package:clot/features/profile/presentation/screens/support_screen.dart';

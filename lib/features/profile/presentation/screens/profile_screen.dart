@@ -25,7 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   File? _pickedImage;
   final ImagePicker _picker = ImagePicker();
-  String selectedLanguage = 'UZ';
+  String selectedLanguage = '';
 
   @override
   void initState() {
@@ -62,7 +62,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: IconButton(
                     icon: Icon(
                       isDark ? Icons.light_mode : Icons.dark_mode,
-                      color: AppColors.blue,
+                      color: AppColors.mainPurple,
                     ),
                     onPressed: () {
                       context.read<ThemeCubit>().setThemeMode(

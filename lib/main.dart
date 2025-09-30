@@ -2,6 +2,7 @@ import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
+import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
 import 'package:clot/features/home/presentation/bloc/product_bloc.dart';
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:clot/firebase_options.dart';
@@ -44,6 +45,12 @@ Future<void> main() async {
             BlocProvider(
               create: (_) =>
                   PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
+            ),
+            BlocProvider(
+              create: (_) => MessageBloc(
+                sendMessageUseCase: sl(),
+                getMessageUsecase: sl(),
+              ),
             ),
           ],
           child: const OverlaySupport.global(child: MyApp()),

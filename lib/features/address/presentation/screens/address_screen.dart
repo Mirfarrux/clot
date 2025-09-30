@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 import 'package:clot/features/address/domain/entities/address_entity.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -44,6 +45,12 @@ class _AddressScreenState extends State<AddressScreen> {
         ),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          onPressed: () {
+            context.pop();
+          },
+          icon: Icon(Icons.arrow_back_ios_new),
+        ),
       ),
       body: BlocBuilder<AddressBloc, AddressState>(
         builder: (context, state) {

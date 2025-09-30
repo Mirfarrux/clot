@@ -57,5 +57,8 @@
   "add_new_payment": "Add new payment card",
   "add_card": "Add Card",
   "no_cards": "No cards available",
-  "delete": "Delete"
+  "delete": "Delete",
+  "help_support": "Help chat",
+  "error_occurred": "An error occurred: {}",
+  "type_message": "Type your message..."
 }

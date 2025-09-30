@@ -25,6 +25,9 @@ Future<void> _initDependencies() async {
   // Firebase Firestore
   sl.registerLazySingleton(() => FirebaseFirestore.instance);
 
+  // DIO
+  sl.registerLazySingleton<Dio>(() => Dio());
+
   // ================== AUTH ==================
   // AuthBloc
   sl.registerFactory(() => AuthBloc(sl<AuthRepository>()));
@@ -102,5 +105,36 @@ Future<void> _initDependencies() async {
   // Bloc
   sl.registerFactory(
     () => PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
+  );
+
+  // ================== HELP ==================
+
+  // Data Source
+  sl.registerLazySingleton<MessageRemoteDataSource>(
+    () => MessageRemoteDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+      dio: sl<Dio>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<MessageRepository>(
+    () => MessageRepositoryImpl(
+      remote: sl<MessageRemoteDataSource>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton(() => SendMessageUseCase(sl<MessageRepository>()));
+  sl.registerLazySingleton(() => GetMessageUsecase(sl<MessageRepository>()));
+
+  // Bloc
+  sl.registerFactory(
+    () => MessageBloc(
+      sendMessageUseCase: sl<SendMessageUseCase>(),
+      getMessageUsecase: sl<GetMessageUsecase>(),
+    ),
   );
 }

@@ -35,6 +35,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
         ),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          onPressed: () {
+            context.pop();
+          },
+          icon: Icon(Icons.arrow_back_ios_new),
+        ),
         actions: [
           IconButton(
             onPressed: () {

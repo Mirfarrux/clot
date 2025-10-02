@@ -11,7 +11,8 @@ class ProfileLoading extends ProfileState {}
 
 class ProfileLoaded extends ProfileState {
   final UserEntity user;
-  ProfileLoaded(this.user);
+  final bool isUpdated;
+  ProfileLoaded({required this.user, this.isUpdated = false});
 
   @override
   List<Object?> get props => [user];

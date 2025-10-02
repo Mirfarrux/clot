@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(color: AppColors.blue),
+        decoration: BoxDecoration(color: AppColors.mainPurple),
         child: Center(
           child: FadeTransition(
             opacity: _fadeAnimation,

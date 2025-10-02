@@ -25,7 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   File? _pickedImage;
   final ImagePicker _picker = ImagePicker();
-  String selectedLanguage = 'UZ';
+  String selectedLanguage = '';
 
   @override
   void initState() {
@@ -56,13 +56,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             centerTitle: true,
             actions: [
               Padding(
-                padding: EdgeInsets.only(right: 12.0),
+                padding: EdgeInsets.only(right: 15.w),
                 child: CircleAvatar(
                   backgroundColor: AppColors.greyLight,
                   child: IconButton(
                     icon: Icon(
                       isDark ? Icons.light_mode : Icons.dark_mode,
-                      color: AppColors.blue,
+                      color: AppColors.mainPurple,
                     ),
                     onPressed: () {
                       context.read<ThemeCubit>().setThemeMode(
@@ -80,7 +80,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(state.message)));
-              } else if (state is ProfileLoaded) {
+              } else if (state is ProfileLoaded && state.isUpdated) {
+                if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Profile updated successfully")),
                 );
@@ -98,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 20.h),
                         Center(
                           child: CircleAvatar(
-                            radius: 60.r,
+                            radius: 50.r,
                             backgroundImage: _pickedImage != null
                                 ? FileImage(_pickedImage!)
                                 : (state.user.photoUrl != null &&

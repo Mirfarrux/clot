@@ -52,18 +52,19 @@ Future<void> _initDependencies() async {
 
   // ================== HOME ==================
   // DataSources
-  sl.registerLazySingleton<ProductRemoteDataSource>(
-    () => ProductRemoteDataSourceImpl(sl()),
+  sl.registerLazySingleton<HomeRemoteSource>(
+    () => HomeRemoteSourceImpl(sl()),
   );
 
   // Repository
-  sl.registerLazySingleton<ProductRepository>(
-    () => ProductRepositoryImpl(sl()),
+  sl.registerLazySingleton<HomeRepo>(
+    () => HomeRepoImpl(sl()),
   );
 
   // UseCases
   sl.registerLazySingleton(() => GetProducts(sl()));
-  sl.registerLazySingleton(() => GetProductsByCategory(sl()));
+  sl.registerLazySingleton(() => GetCategories(sl()));
+  sl.registerLazySingleton<HomeBloc>(() => HomeBloc(sl<GetProducts>(),sl<GetCategories>()));
 
   // ================== ADDRESS ==================
   // DataSources

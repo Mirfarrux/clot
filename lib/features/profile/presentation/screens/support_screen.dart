@@ -21,6 +21,7 @@ class SupportScreen extends StatelessWidget {
       }
     } catch (e) {
       ScaffoldMessenger.of(
+        // ignore: use_build_context_synchronously
         context,
       ).showSnackBar(const SnackBar(content: Text("Could not open Telegram")));
     }

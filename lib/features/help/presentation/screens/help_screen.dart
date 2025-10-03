@@ -177,10 +177,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         onSubmitted: _send,
                         decoration: InputDecoration(
                           hintText: 'type_message'.tr(),
-                          hintStyle: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.black54,
-                          ),
+                          hintStyle: TextStyle(fontWeight: FontWeight.bold),
                           border: InputBorder.none,
                         ),
                       ),

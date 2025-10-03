@@ -17,7 +17,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       emit(ProfileLoading());
       try {
         final user = await getUserUsecase(event.uid);
-        emit(ProfileLoaded(user));
+        emit(ProfileLoaded(user: user, isUpdated: false));
       } catch (e) {
         emit(ProfileError(e.toString()));
       }
@@ -28,7 +28,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       try {
         await updateUserUsecase(event.user);
         final user = await getUserUsecase(event.user.id);
-        emit(ProfileLoaded(user));
+        emit(ProfileLoaded(user: user, isUpdated: true));
       } catch (e) {
         emit(ProfileError(e.toString()));
       }

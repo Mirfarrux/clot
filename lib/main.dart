@@ -2,8 +2,9 @@ import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
+import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
-import 'package:clot/features/home/presentation/bloc/product_bloc.dart';
+
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
@@ -37,20 +38,17 @@ Future<void> main() async {
               create: (_) =>
                   ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
             ),
-            BlocProvider(
-              create: (_) =>
-                  ProductBloc(getProducts: sl(), getProductsByCategory: sl()),
-            ),
-            BlocProvider(create: (_) => AddressBloc(sl(), sl(), sl(), sl())),
-            BlocProvider(
-              create: (_) =>
-                  PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
-            ),
+            BlocProvider(create: (_) => sl<HomeBloc>()),
             BlocProvider(
               create: (_) => MessageBloc(
                 sendMessageUseCase: sl(),
                 getMessageUsecase: sl(),
               ),
+            ),
+            BlocProvider(create: (_) => AddressBloc(sl(), sl(), sl(), sl())),
+            BlocProvider(
+              create: (_) =>
+                  PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
             ),
           ],
           child: const OverlaySupport.global(child: MyApp()),
@@ -99,3 +97,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+

@@ -1,10 +1,11 @@
-import 'package:clot/features/home/domain/entities/product.dart';
-import 'package:clot/features/home/domain/repos/product_repository.dart';
+import '../entities/product.dart';
+import '../repos/home_repo.dart';
 
 class GetProducts {
-  final ProductRepository repository;
+  final HomeRepo repo;
+  GetProducts(this.repo);
 
-  GetProducts(this.repository);
-
-  Future<List<Product>> call() => repository.getAllProducts();
+  Stream<List<Product>> call() {
+    return repo.getProducts();
+  }
 }

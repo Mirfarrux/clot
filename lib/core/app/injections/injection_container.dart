@@ -12,8 +12,6 @@ import 'package:clot/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:clot/features/auth/data/source/auth_data_source.dart';
 import 'package:clot/features/auth/domain/repository/auth_repository.dart';
 import 'package:clot/features/auth/presentation/bloc/auth_bloc.dart';
-
-// ✅ HELP feature
 import 'package:clot/features/help/data/repository/message_repository_impl.dart';
 import 'package:clot/features/help/data/source/message_remote_data_source.dart';
 import 'package:clot/features/help/domain/repository/message_repository.dart';
@@ -26,9 +24,6 @@ import 'package:clot/features/home/data/repos/home_repo_impl.dart';
 import 'package:clot/features/home/data/sources/home_remote_source.dart';
 import 'package:clot/features/home/domain/repos/home_repo.dart';
 import 'package:clot/features/home/domain/usecases/get_categories.dart';
-import 'package:clot/features/home/data/repos/product_repostoriy_impl.dart';
-import 'package:clot/features/home/data/sources/product_remote_data_source.dart';
-import 'package:clot/features/home/domain/repos/product_repository.dart';
 import 'package:clot/features/home/domain/usecases/get_products.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 

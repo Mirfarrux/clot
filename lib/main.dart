@@ -5,7 +5,6 @@ import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 
 // ✅ HOME va HELP bloc'larini birlashtirdim
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
-import 'package:clot/features/home/presentation/bloc/product_bloc.dart';
 import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
 
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
@@ -42,7 +41,6 @@ Future<void> main() async {
                   ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
             ),
             BlocProvider(create: (_) => sl<HomeBloc>()),
-            BlocProvider(create: (_) => sl<ProductBloc>()),
             BlocProvider(
               create: (_) => MessageBloc(
                 sendMessageUseCase: sl(),

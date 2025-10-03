@@ -2,8 +2,6 @@ import 'package:clot/core/app/bloc/bloc_scope.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
-
-// ✅ HOME va HELP bloc'larini birlashtirdim
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
 
@@ -99,3 +97,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+

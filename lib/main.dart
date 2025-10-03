@@ -4,6 +4,7 @@ import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
+import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
 
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:clot/firebase_options.dart';
@@ -49,6 +50,14 @@ Future<void> main() async {
             BlocProvider(
               create: (_) =>
                   PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
+            ),
+            BlocProvider(
+              create: (_) => OrderBloc(
+                addOrderUsecase: sl(),
+                deleteOrderUsecase: sl(),
+                getUserOrderUsecase: sl(),
+                updateOrderQuantityUsecase: sl(),
+              ),
             ),
           ],
           child: const OverlaySupport.global(child: MyApp()),
@@ -97,4 +106,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

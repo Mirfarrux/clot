@@ -55,19 +55,17 @@ Future<void> _initDependencies() async {
 
   // ================== HOME ==================
   // DataSources
-  sl.registerLazySingleton<HomeRemoteSource>(
-    () => HomeRemoteSourceImpl(sl()),
-  );
+  sl.registerLazySingleton<HomeRemoteSource>(() => HomeRemoteSourceImpl(sl()));
 
   // Repository
-  sl.registerLazySingleton<HomeRepo>(
-    () => HomeRepoImpl(sl()),
-  );
+  sl.registerLazySingleton<HomeRepo>(() => HomeRepoImpl(sl()));
 
   // UseCases
   sl.registerLazySingleton(() => GetProducts(sl()));
   sl.registerLazySingleton(() => GetCategories(sl()));
-  sl.registerLazySingleton<HomeBloc>(() => HomeBloc(sl<GetProducts>(),sl<GetCategories>()));
+  sl.registerLazySingleton<HomeBloc>(
+    () => HomeBloc(sl<GetProducts>(), sl<GetCategories>()),
+  );
 
   // ================== ADDRESS ==================
   // DataSources
@@ -136,6 +134,34 @@ Future<void> _initDependencies() async {
     () => MessageBloc(
       sendMessageUseCase: sl<SendMessageUseCase>(),
       getMessageUsecase: sl<GetMessageUsecase>(),
+    ),
+  );
+
+  // ================== ORDER ==================
+  // Data Source
+  sl.registerLazySingleton<OrderRemoteDataSource>(
+    () => OrderRemoteDataSourceImpl(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<OrderRepository>(() => OrderRepositoryImpl(sl()));
+
+  // UseCases
+  sl.registerLazySingleton(() => AddOrderUsecase(repository: sl()));
+  sl.registerLazySingleton(() => DeleteOrderUsecase(repository: sl()));
+  sl.registerLazySingleton(() => GetUserOrderUsecase(repository: sl()));
+  sl.registerLazySingleton(() => UpdateOrderQuantityUsecase(repository: sl()));
+
+  // Bloc
+  sl.registerFactory(
+    () => OrderBloc(
+      addOrderUsecase: sl(),
+      deleteOrderUsecase: sl(),
+      getUserOrderUsecase: sl(),
+      updateOrderQuantityUsecase: sl(),
     ),
   );
 }

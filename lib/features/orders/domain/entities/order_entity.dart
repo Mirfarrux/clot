@@ -1,21 +1,17 @@
-import 'package:clot/features/orders/domain/entities/order_item_entity.dart';
-
-enum OrderStatus { pending, confirmed, shipped, delivered, cancelled }
+import 'package:clot/features/home/domain/entities/product.dart';
 
 class OrderEntity {
   final String id;
   final String userId;
-  final List<OrderItemEntity> items;
-  final double totalAmount;
-  final OrderStatus status;
+  final Product product;
+  final int quantity;
   final DateTime createdAt;
 
   OrderEntity({
     required this.id,
     required this.userId,
-    required this.items,
-    required this.totalAmount,
-    required this.status,
+    required this.product,
+    required this.quantity,
     required this.createdAt,
   });
 }

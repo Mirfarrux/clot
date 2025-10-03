@@ -1,5 +1,10 @@
+import 'package:clot/features/home/data/models/product_model.dart';
+import 'package:clot/features/orders/domain/entities/order_entity.dart';
+import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -235,7 +240,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   backgroundColor: Colors.deepPurple,
                   foregroundColor: Colors.white,
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  // final user = FirebaseAuth.instance.currentUser;
+                  // if (user == null) return;
+
+                  // final orderId = FirebaseFirestore.instance
+                  //     .collection("orders")
+                  //     .doc()
+                  //     .id;
+
+                  // final order = OrderEntity(
+                  //   id: orderId,
+                  //   userId: user.uid,
+                  //   product: ProductModel.fromMap(
+                  //     widget.product,
+                  //     widget.product["id"],
+                  //   ),
+                  //   quantity: 1,
+                  //   createdAt: DateTime.now(),
+                  // );
+
+                  // context.read<OrderBloc>().add(AddOrderEvent(order));
+
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //   const SnackBar(content: Text("Added to cart")),
+                  // );
+                },
               ),
             ),
           ],

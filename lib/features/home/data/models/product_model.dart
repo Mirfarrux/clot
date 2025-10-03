@@ -24,4 +24,16 @@ class ProductModel extends Product {
       categoryId: map["categoryId"] ?? "",
     );
   }
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+      "imageUrls": imageUrls,
+      "price": price,
+      "finalPrice": finalPrice,
+      "rating": rating,
+      "categoryId": categoryId,
+    };
+  }
 }

@@ -67,7 +67,9 @@ Future<void> _initDependencies() async {
   // UseCases
   sl.registerLazySingleton(() => GetProducts(sl()));
   sl.registerLazySingleton(() => GetCategories(sl()));
-  sl.registerLazySingleton<HomeBloc>(() => HomeBloc(sl<GetProducts>(),sl<GetCategories>()));
+  sl.registerLazySingleton<HomeBloc>(
+    () => HomeBloc(sl<GetProducts>(), sl<GetCategories>()),
+  );
 
   // ================== ADDRESS ==================
   // DataSources
@@ -109,7 +111,6 @@ Future<void> _initDependencies() async {
   );
 
   // ================== HELP ==================
-
   // Data Source
   sl.registerLazySingleton<MessageRemoteDataSource>(
     () => MessageRemoteDataSource(
@@ -138,4 +139,27 @@ Future<void> _initDependencies() async {
       getMessageUsecase: sl<GetMessageUsecase>(),
     ),
   );
+
+// ================== REVIEW ==================
+// DataSource
+sl.registerLazySingleton<ReviewRemoteSource>(
+  () => ReviewRemoteSource(sl<FirebaseFirestore>()),
+);
+
+// Repository
+sl.registerLazySingleton<ReviewRepository>(
+  () => ReviewRepositoryImpl(sl<ReviewRemoteSource>()),
+);
+
+// UseCases
+sl.registerLazySingleton(() => GetReviews(sl<ReviewRepository>()));
+sl.registerLazySingleton(() => AddReview(sl<ReviewRepository>()));
+
+// Bloc
+sl.registerFactory(
+  () => ReviewBloc(
+    sl<GetReviews>(),
+    sl<AddReview>(),
+  ),
+);
 }

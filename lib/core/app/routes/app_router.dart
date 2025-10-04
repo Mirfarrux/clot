@@ -1,7 +1,9 @@
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/auth/presentation/screens/splash_screen.dart';
+import 'package:clot/features/home/presentation/screens/category_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
+import 'package:clot/features/home/presentation/screens/search_screen.dart';
 import 'package:clot/features/notification/screens/notification_screen.dart';
 import 'package:clot/features/orders/presentation/screens/order_screen.dart';
 import 'package:clot/features/address/presentation/screens/address_screen.dart';
@@ -11,6 +13,7 @@ import 'package:clot/features/payment/presentation/screens/payment_screen.dart';
 import 'package:clot/features/profile/presentation/screens/profile_screen.dart';
 import 'package:clot/features/profile/presentation/screens/support_screen.dart';
 import 'package:clot/features/profile/presentation/screens/wishlist_screen.dart';
+import 'package:clot/features/review/presentation/screens/product_detail_screen.dart';
 import 'package:clot/navigation_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
@@ -94,6 +97,21 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
+    GoRoute(
+      path: '/detail',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return ProductDetailScreen(product: data);
+      },
+    ),
+    GoRoute(
+      path: 'category',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        return CategoryScreen(category: data);
+      },
     ),
   ],
 );

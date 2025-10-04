@@ -60,5 +60,14 @@
   "delete": "O‘chirish",
   "help_support": "Yordam chat",
   "error_occurred": "Xato yuz berdi: {}",
-  "type_message": "Xabaringizni yozing..."
+  "type_message": "Xabaringizni yozing...",
+  "please_provide": "Iltimos, baho va izoh kiriting",
+  "added_success": "Sharh muvaffaqiyatli qo‘shildi",
+  "no_reviews": "Hozircha sharh yo‘q. Birinchi bo‘ling.",
+  "add_review": "Sharh qo‘shish",
+  "average": "O‘rtacha",
+  "your_rating": "Sizning bahoyingiz",
+  "write_hint": "Sharhingizni yozing...",
+  "send": "Yuborish",
+  "review": "Sharhlar"
 }

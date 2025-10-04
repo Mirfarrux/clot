@@ -60,5 +60,14 @@
   "delete": "Delete",
   "help_support": "Help chat",
   "error_occurred": "An error occurred: {}",
-  "type_message": "Type your message..."
+  "type_message": "Type your message...",
+  "please_provide": "Please provide rating and comment",
+  "added_success": "Review added successfully",
+  "no_reviews": "No reviews yet. Be first to add.",
+  "add_review": "Add review",
+  "average": "Average",
+  "your_rating": "Your rating",
+  "write_hint": "Write your review...",
+  "send": "Send",
+  "review": "Reviews"
 }

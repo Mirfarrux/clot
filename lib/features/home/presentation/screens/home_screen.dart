@@ -1,10 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-
-import 'category_screen.dart';
-import 'product_detail_screen.dart';
-import 'search_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,21 +17,23 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text(" My Shop"),
+        title: Text(
+          "My Shop",
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 26.sp,
+            letterSpacing: 1,
+          ),
+        ),
         centerTitle: true,
+        automaticallyImplyLeading: false,
         elevation: 0,
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SearchScreen()),
-              );
+              context.push('/search');
             },
           ),
         ],
@@ -109,8 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               const SizedBox(height: 16),
-
-              /// 🔥 Categories
               _buildSectionHeader("Categories", onViewAll: () {}),
               const SizedBox(height: 8),
               SizedBox(
@@ -130,12 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final data = docs[index].data() as Map<String, dynamic>;
                         return GestureDetector(
                           onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => CategoryScreen(category: data),
-                              ),
-                            );
+                            context.push('/category', extra: data);
                           },
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -182,8 +175,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               const SizedBox(height: 16),
-
-              /// 🔥 Products
               _buildSectionHeader("Products", onViewAll: () {}),
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -212,13 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final data = docs[index].data() as Map<String, dynamic>;
                         return GestureDetector(
                           onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ProductDetailScreen(product: data),
-                              ),
-                            );
+                            context.push('/detail', extra: data);
                           },
                           child: _buildProductCard(data),
                         );
@@ -234,7 +219,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// 🔥 Reusable Section Header
   Widget _buildSectionHeader(String title, {VoidCallback? onViewAll}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -252,25 +236,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// 🔥 Product Card
   Widget _buildProductCard(Map<String, dynamic> data) {
     return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 5,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Image
           Stack(
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: Image.network(
-                  data["imageUrls"][0],
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                ),
+              Image.network(
+                data["imageUrls"][0],
+                fit: BoxFit.fill,
+                height: 140.h,
               ),
               if (data["finalPrice"] < data["price"])
                 Positioned(
@@ -283,9 +262,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.redAccent,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10.r),
                     ),
-                    child: const Text(
+                    child: Text(
                       "SALE",
                       style: TextStyle(
                         color: Colors.white,
@@ -297,89 +276,68 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
             ],
           ),
-
-          // Info
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    data["name"] ?? "",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+          Padding(
+            padding: EdgeInsets.all(10.sp),
+            child: Column(
+              spacing: 5.h,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  data["name"] ?? "",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.sp,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text(
+                      "\$${data["finalPrice"]}",
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15.sp,
+                      ),
                     ),
-                  ),
-
-                  // Prices
-                  Row(
-                    children: [
-                      Text(
-                        "\$${data["finalPrice"]}",
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.green,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      if (data["finalPrice"] < data["price"])
-                        Flexible(
-                          child: Text(
-                            "\$${data["price"]}",
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                    SizedBox(width: 10.w),
+                    if (data["finalPrice"] < data["price"])
+                      Flexible(
+                        child: Text(
+                          "\$${data["price"]}",
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
+                            decoration: TextDecoration.lineThrough,
                           ),
-                        ),
-                    ],
-                  ),
-
-                  // Rating + Cart
-                  Row(
-                    children: [
-                      Row(
-                        children: List.generate(
-                          5,
-                          (i) => Icon(
-                            i < (data["rating"]?.round() ?? 0)
-                                ? Icons.star
-                                : Icons.star_border,
-                            color: Colors.amber,
-                            size: 14,
-                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        data["rating"].toString(),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.deepPurple.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.add_shopping_cart,
-                          size: 18,
-                          color: Colors.deepPurple,
+                  ],
+                ),
+                Row(
+                  children: [
+                    Row(
+                      children: List.generate(
+                        5,
+                        (i) => Icon(
+                          i < (data["rating"]?.round() ?? 0)
+                              ? Icons.star
+                              : Icons.star_border,
+                          color: Colors.amber,
+                          size: 15,
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      data["rating"].toString(),
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

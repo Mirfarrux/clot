@@ -35,7 +35,14 @@ Future<void> main() async {
       child: BlocScope(
         child: MultiBlocProvider(
           providers: [
-            BlocProvider(create: (_) => ReviewBloc(getReviews: sl(), addReview: sl(), auth: sl(), firestore: sl())),
+            BlocProvider(
+              create: (_) => ReviewBloc(
+                getReviews: sl(),
+                addReview: sl(),
+                auth: sl(),
+                firestore: sl(),
+              ),
+            ),
             BlocProvider(create: (_) => AuthBloc(sl())..add(AuthStarted())),
             BlocProvider(
               create: (_) =>

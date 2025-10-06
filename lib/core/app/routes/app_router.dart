@@ -16,13 +16,17 @@ import 'package:clot/features/profile/presentation/screens/wishlist_screen.dart'
 import 'package:clot/features/review/presentation/screens/product_detail_screen.dart';
 import 'package:clot/navigation_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 final appRouter = GoRouter(
+  navigatorKey: navigatorKey,
   initialLocation: "/splash",
   routes: [
     GoRoute(
-      path: '/',
+      path: '/splash',
       redirect: (context, state) {
         final user = FirebaseAuth.instance.currentUser;
         if (user != null) {
@@ -67,6 +71,7 @@ final appRouter = GoRouter(
     ),
 
     StatefulShellRoute.indexedStack(
+      parentNavigatorKey: navigatorKey,
       builder: (context, state, navigationShell) {
         return NavigationScreen(navigationShell: navigationShell);
       },

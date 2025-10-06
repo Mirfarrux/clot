@@ -40,7 +40,11 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/address',
-      builder: (context, state) => const AddressScreen(),
+      builder: (context, state) {
+        final selectMode =
+            state.extra != null && (state.extra as Map)['selectMode'] == true;
+        return AddressScreen(selectMode: selectMode);
+      },
     ),
     GoRoute(
       path: '/wishlist',
@@ -48,8 +52,13 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/payment',
-      builder: (context, state) => const PaymentScreen(),
+      builder: (context, state) {
+        final selectMode =
+            state.extra != null && (state.extra as Map)['selectMode'] == true;
+        return PaymentScreen(selectMode: selectMode);
+      },
     ),
+
     GoRoute(path: '/cart', builder: (context, state) => const AddCardScreen()),
     GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
     GoRoute(
@@ -107,7 +116,7 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(
-      path: 'category',
+      path: '/category',
       builder: (context, state) {
         final data = state.extra as Map<String, dynamic>;
         return CategoryScreen(category: data);

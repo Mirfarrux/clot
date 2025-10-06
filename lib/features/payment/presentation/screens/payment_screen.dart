@@ -8,7 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key});
+  final bool selectMode;
+  const PaymentScreen({super.key, this.selectMode = false});
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -85,65 +86,30 @@ class _PaymentScreenState extends State<PaymentScreen> {
               itemCount: cards.length,
               itemBuilder: (context, i) {
                 final card = cards[i];
-                return Card(
-                  elevation: 4,
-                  margin: EdgeInsets.symmetric(vertical: 10.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                  child: Column(
-                    children: [
-                      Stack(
-                        children: [
-                          CreditCardWidget(
-                            cardNumber: card.cardNumber,
-                            expiryDate: card.expiry,
-                            cardHolderName: card.cardHolder,
-                            cvvCode: '***',
-                            showBackView: false,
-                            isChipVisible: true,
-                            isHolderNameVisible: true,
-                            cardBgColor: AppColors.blue,
-                            onCreditCardWidgetChange: (_) {},
-                          ),
-                          Positioned(
-                            right: 8.w,
-                            top: 8.h,
-                            child: PopupMenuButton<String>(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              onSelected: (v) {
-                                if (v == 'delete') {
-                                  context.read<PaymentBloc>().add(
-                                    RemoveCardEvent(card.id),
-                                  );
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.delete,
-                                        color: AppColors.red,
-                                        size: 20.sp,
-                                      ),
-                                      SizedBox(width: 10.w),
-                                      Text(
-                                        "delete".tr(),
-                                        style: TextStyle(fontSize: 15.sp),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                return GestureDetector(
+                  onTap: () {
+                    if (widget.selectMode) {
+                      // tanlangan kartani CheckoutScreenga qaytaramiz
+                      context.pop(card); // GoRouter bilan natijani qaytarish
+                    }
+                  },
+                  child: Card(
+                    elevation: 4,
+                    margin: EdgeInsets.symmetric(vertical: 10.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    child: CreditCardWidget(
+                      cardNumber: card.cardNumber,
+                      expiryDate: card.expiry,
+                      cardHolderName: card.cardHolder,
+                      cvvCode: '***',
+                      showBackView: false,
+                      isChipVisible: true,
+                      isHolderNameVisible: true,
+                      cardBgColor: AppColors.blue,
+                      onCreditCardWidgetChange: (_) {},
+                    ),
                   ),
                 );
               },

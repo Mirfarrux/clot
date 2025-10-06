@@ -28,3 +28,21 @@ class UpdateOrderQuantityEvent extends OrderEvent {
 
   UpdateOrderQuantityEvent(this.orderId, this.newQuantity);
 }
+
+class PlaceOrder extends OrderEvent {
+  final String userId;
+  final List<OrderEntity> orders;
+  final String address;
+  final String payment;
+  final String delivery;
+  final double total;
+
+  PlaceOrder({
+    required this.userId,
+    required this.orders,
+    required this.address,
+    required this.payment,
+    required this.delivery,
+    required this.total,
+  });
+}

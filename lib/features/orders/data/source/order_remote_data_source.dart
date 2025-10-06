@@ -54,4 +54,20 @@ class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
               .toList(),
         );
   }
+
+  Future<void> updateOrderQuantity(String orderId, int quantity) async {
+    final user = auth.currentUser;
+    if (user == null) throw Exception("User login qilmagan");
+
+    final docRef = firestore
+        .collection("users")
+        .doc(user.uid)
+        .collection("orders")
+        .doc(orderId);
+
+    final snapshot = await docRef.get();
+    if (!snapshot.exists) throw Exception("Order not found");
+
+    await docRef.update({"quantity": quantity});
+  }
 }

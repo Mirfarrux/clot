@@ -15,3 +15,5 @@ class OrdersError extends OrderState {
   final String message;
   OrdersError(this.message);
 }
+
+class OrderPlacedSuccess extends OrderState {}

@@ -63,7 +63,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
               child: Row(
                 children: [
                   Text(
-                    "title".tr(),
+                    "review".tr(),
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
@@ -141,7 +141,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: reviews.length,
                           separatorBuilder: (_, __) =>
-                              Divider(color: AppColors.grey),
+                              Divider(color: AppColors.black54),
                           itemBuilder: (context, idx) {
                             final r = reviews[idx];
                             final formatted = DateFormat(
@@ -150,7 +150,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                             return Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(15.r),
-                                color: AppColors.greyLight,
+                                color: AppColors.mainGrey,
                               ),
                               padding: EdgeInsets.all(10.w),
                               child: Row(

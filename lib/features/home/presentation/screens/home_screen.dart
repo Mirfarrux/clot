@@ -128,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final data = docs[index].data() as Map<String, dynamic>;
                         return GestureDetector(
                           onTap: () {
+                            if (!mounted) return;
                             context.push('/category', extra: data);
                           },
                           child: Container(
@@ -202,7 +203,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemBuilder: (context, index) {
                         final data = docs[index].data() as Map<String, dynamic>;
                         return GestureDetector(
-                          onTap: () {
+                          onTap: () async{
+                            await Future.delayed(const Duration(milliseconds: 50)); 
+                            if (!context.mounted) return;
                             context.push('/detail', extra: data);
                           },
                           child: _buildProductCard(data),

@@ -12,7 +12,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 class AddressScreen extends StatefulWidget {
-  const AddressScreen({super.key});
+  final bool selectMode;
+  const AddressScreen({super.key, this.selectMode = false});
 
   @override
   State<AddressScreen> createState() => _AddressScreenState();
@@ -74,7 +75,17 @@ class _AddressScreenState extends State<AddressScreen> {
               itemBuilder: (context, index) {
                 final addr = state.addresses[index];
                 return GestureDetector(
-                  onTap: () => _showAddressOptions(context, addr),
+                  onTap: () {
+                    if (widget.selectMode) {
+                      // SelectMode bo'lsa, tanlangan addressni CheckoutScreenga qaytaramiz
+                      context.pop(addr); // GoRouter bilan natijani qaytarish
+                    } else {
+                      _showAddressOptions(
+                        context,
+                        addr,
+                      ); // edit / view / delete
+                    }
+                  },
                   child: Container(
                     margin: EdgeInsets.only(bottom: 15.h),
                     padding: EdgeInsets.all(15.sp),

@@ -1,5 +1,6 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
+import 'package:clot/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +34,7 @@ class _OrderScreenState extends State<OrderScreen> {
           "orders".tr(),
           style: TextStyle(
             fontWeight: FontWeight.w900,
-            fontSize: 26.sp,
+            fontSize: 24.sp,
             letterSpacing: 1,
           ),
         ),
@@ -49,149 +50,153 @@ class _OrderScreenState extends State<OrderScreen> {
             if (state.orders.isEmpty) {
               return Center(
                 child: Text(
-                  "No orders yet 🛍️",
+                  "no_orders_yet".tr(),
                   style: TextStyle(
-                    fontSize: 18.sp,
+                    fontSize: 20.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.grey,
                   ),
                 ),
               );
             }
+            final subtotal = state.orders.fold<double>(
+              0,
+              (sum, order) => sum + order.product.finalPrice * order.quantity,
+            );
+            const shippingCost = 5.0;
+            final total = subtotal + shippingCost;
 
-            return ListView.separated(
-              padding: EdgeInsets.all(15.sp),
-              itemCount: state.orders.length,
-              separatorBuilder: (_, __) => SizedBox(height: 15.h),
-              itemBuilder: (context, index) {
-                final order = state.orders[index];
-                return Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(15.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 6,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(5.sp),
-                    child: Row(
-                      children: [
-                        ClipRRect(
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView.separated(
+                    padding: EdgeInsets.all(15.w),
+                    itemCount: state.orders.length,
+                    separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                    itemBuilder: (context, index) {
+                      final order = state.orders[index];
+                      return Card(
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15.r),
-                          child: Image.network(
-                            order.product.imageUrls.isNotEmpty
-                                ? order.product.imageUrls.first
-                                : "https://via.placeholder.com/150",
-                            width: 90.w,
-                            height: 90.h,
-                            fit: BoxFit.cover,
-                          ),
                         ),
-                        SizedBox(width: 15.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        elevation: 3,
+                        child: Padding(
+                          padding: EdgeInsets.all(7.w),
+                          child: Row(
                             children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      order.product.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16.sp,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () {
-                                      context.read<OrderBloc>().add(
-                                        DeleteOrderEvent(order.id),
-                                      );
-                                    },
-                                    icon: const Icon(
-                                      Icons.delete_forever,
-                                      color: Colors.red,
-                                      size: 24,
-                                    ),
-                                  ),
-                                ],
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(15.r),
+                                child: Image.network(
+                                  order.product.imageUrls.isNotEmpty
+                                      ? order.product.imageUrls.first
+                                      : "https://via.placeholder.com/150",
+                                  width: 90.w,
+                                  height: 90.h,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                              SizedBox(height: 5.h),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "\$${order.product.price.toStringAsFixed(2)}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15.sp,
-                                      color: AppColors.blue,
-                                    ),
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.greyLight,
-                                      borderRadius: BorderRadius.circular(10.r),
-                                    ),
-                                    child: Row(
+                              SizedBox(width: 15.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        IconButton(
-                                          onPressed: () {
-                                            if (order.quantity > 1) {
-                                              context.read<OrderBloc>().add(
-                                                UpdateOrderQuantityEvent(
-                                                  order.id,
-                                                  order.quantity - 1,
-                                                ),
-                                              );
-                                            }
-                                          },
-                                          icon: Icon(Icons.remove),
-                                        ),
-
-                                        Text(
-                                          order.quantity.toString(),
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16.sp,
+                                        Expanded(
+                                          child: Text(
+                                            order.product.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16.sp,
+                                            ),
                                           ),
                                         ),
-
                                         IconButton(
                                           onPressed: () {
                                             context.read<OrderBloc>().add(
-                                              UpdateOrderQuantityEvent(
-                                                order.id,
-                                                order.quantity + 1,
-                                              ),
+                                              DeleteOrderEvent(order.id),
                                             );
                                           },
-                                          icon: Icon(Icons.add),
+                                          icon: Icon(
+                                            Icons.delete_forever,
+                                            color: Colors.red,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                ],
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "\$${order.product.finalPrice}",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 15.sp,
+                                            color: AppColors.deepPurple,
+                                          ),
+                                        ),
+                                        Card(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              10.r,
+                                            ),
+                                          ),
+                                          elevation: 10,
+                                          child: Row(
+                                            children: [
+                                              IconButton(
+                                                icon: Icon(Icons.remove),
+                                                onPressed: () {
+                                                  if (order.quantity > 1) {
+                                                    context.read<OrderBloc>().add(
+                                                      UpdateOrderQuantityEvent(
+                                                        order.id,
+                                                        order.quantity - 1,
+                                                      ),
+                                                    );
+                                                  }
+                                                },
+                                              ),
+                                              Text(
+                                                order.quantity.toString(),
+                                                style: TextStyle(
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              IconButton(
+                                                icon: Icon(Icons.add),
+                                                onPressed: () {
+                                                  context.read<OrderBloc>().add(
+                                                    UpdateOrderQuantityEvent(
+                                                      order.id,
+                                                      order.quantity + 1,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+                _bottomSummary(total, subtotal, shippingCost, state.orders),
+              ],
             );
           }
 
@@ -199,13 +204,106 @@ class _OrderScreenState extends State<OrderScreen> {
             return Center(
               child: Text(
                 state.message,
-                style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                style: TextStyle(color: AppColors.red, fontSize: 16.sp),
               ),
             );
           }
 
           return const SizedBox();
         },
+      ),
+    );
+  }
+
+  Widget _bottomSummary(
+    double total,
+    double subtotal,
+    double shippingCost,
+    List orders,
+  ) {
+    return Card(
+      elevation: 6,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20.r),
+          topRight: Radius.circular(20.r),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(20.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            summaryRow("items".tr(), "${orders.length} ${'products'.tr()}"),
+            summaryRow("subtotal".tr(), "\$${subtotal.toStringAsFixed(2)}"),
+            summaryRow("shipping".tr(), "\$${shippingCost.toStringAsFixed(2)}"),
+            Divider(thickness: 1, height: 25.h),
+            summaryRow(
+              "total".tr(),
+              "\$${total.toStringAsFixed(2)}",
+              isTotal: true,
+            ),
+            SizedBox(height: 15.h),
+            SizedBox(
+              width: double.infinity,
+              height: 50.h,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.deepPurple,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15.r),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BlocProvider.value(
+                        value: context.read<OrderBloc>(),
+                        child: CheckoutScreen(),
+                      ),
+                    ),
+                  );
+                },
+                child: Text(
+                  "checkout".tr(),
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.mainWhite,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget summaryRow(String title, String value, {bool isTotal = false}) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 3.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: isTotal ? 18.sp : 15.sp,
+              fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: isTotal ? 18.sp : 15.sp,
+              fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
+              color: isTotal ? AppColors.deepPurple : AppColors.grey,
+            ),
+          ),
+        ],
       ),
     );
   }

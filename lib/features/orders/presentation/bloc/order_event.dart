@@ -2,6 +2,11 @@ part of 'order_bloc.dart';
 
 abstract class OrderEvent {}
 
+class AddOrderEvent extends OrderEvent {
+  final OrderEntity order;
+  AddOrderEvent(this.order);
+}
+
 class LoadOrders extends OrderEvent {
   final String userId;
   LoadOrders(this.userId);
@@ -12,11 +17,6 @@ class OrdersUpdated extends OrderEvent {
   OrdersUpdated(this.orders);
 }
 
-class AddOrderEvent extends OrderEvent {
-  final OrderEntity order;
-  AddOrderEvent(this.order);
-}
-
 class DeleteOrderEvent extends OrderEvent {
   final String orderId;
   DeleteOrderEvent(this.orderId);
@@ -25,7 +25,6 @@ class DeleteOrderEvent extends OrderEvent {
 class UpdateOrderQuantityEvent extends OrderEvent {
   final String orderId;
   final int newQuantity;
-
   UpdateOrderQuantityEvent(this.orderId, this.newQuantity);
 }
 
@@ -45,4 +44,9 @@ class PlaceOrder extends OrderEvent {
     required this.delivery,
     required this.total,
   });
+}
+
+class OrdersErrorEvent extends OrderEvent {
+  final String message;
+  OrdersErrorEvent(this.message);
 }

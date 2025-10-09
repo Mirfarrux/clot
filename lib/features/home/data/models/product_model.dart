@@ -1,4 +1,4 @@
-import '../../domain/entities/product.dart';
+import 'package:clot/features/home/domain/entities/product.dart';
 
 class ProductModel extends Product {
   ProductModel({
@@ -19,7 +19,6 @@ class ProductModel extends Product {
     required super.reviewsCount,
   });
 
-  /// Firestore’dan xavfsiz parse qiluvchi constructor
   factory ProductModel.fromMap(Map<String, dynamic> map, String id) {
     double _toDouble(dynamic value) {
       if (value == null) return 0.0;
@@ -57,7 +56,6 @@ class ProductModel extends Product {
     );
   }
 
-  /// Ma’lumotni Firestore formatida saqlash uchun
   Map<String, dynamic> toMap() {
     return {
       "id": id,

@@ -1,14 +1,14 @@
+import 'package:clot/features/home/domain/entities/product.dart';
+import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
+import 'package:clot/features/home/presentation/bloc/home_event.dart';
+import 'package:clot/features/home/presentation/bloc/home_state.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/entities/product.dart'; // 🔹 kerak!
 
-import '../bloc/home_bloc.dart';
-import '../bloc/home_state.dart';
-import '../bloc/home_event.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -85,7 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 🔹 Bannerlar (to‘g‘ridan Firestore)
   Widget _buildBannerSection() {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance.collection("banners").snapshots(),
@@ -151,7 +150,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 🔹 Category list
   Widget _buildCategoryList(HomeState state) {
     if (state.categories.isEmpty) {
       return const SizedBox(
@@ -198,7 +196,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 🔹 Products grid
   Widget _buildProductsGrid(HomeState state) {
     if (state.products.isEmpty) {
       return const SizedBox(
@@ -221,7 +218,6 @@ class _HomeScreenState extends State<HomeScreen> {
         final product = state.products[index];
         return GestureDetector(
           onTap: () {
-            // 🔹 Oldingi logika – product’ni to‘g‘ridan o‘tkazamiz
             context.push('/detail', extra: product);
           },
           child: _buildProductCard(product),
@@ -230,7 +226,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 🔹 Section header
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -241,7 +236,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // 🔹 Product card
   Widget _buildProductCard(Product data) {
     final imageUrl = (data.imageUrls.isNotEmpty)
         ? data.imageUrls.first

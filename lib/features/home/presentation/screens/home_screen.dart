@@ -1,8 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../domain/entities/product.dart'; // 🔹 kerak!
+
+import '../bloc/home_bloc.dart';
+import '../bloc/home_state.dart';
+import '../bloc/home_event.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +19,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _bannerIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<HomeBloc>().add(LoadHomeData());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,261 +44,226 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            onPressed: () {
-              context.push('/search');
-            },
+            onPressed: () => context.push('/search'),
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          setState(() {});
+      body: BlocBuilder<HomeBloc, HomeState>(
+        builder: (context, state) {
+          if (state.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state.error != null) {
+            return Center(child: Text(state.error!));
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<HomeBloc>().add(LoadHomeData());
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 15),
+                  _buildBannerSection(),
+                  const SizedBox(height: 16),
+                  _buildSectionHeader("Categories"),
+                  const SizedBox(height: 8),
+                  _buildCategoryList(state),
+                  const SizedBox(height: 16),
+                  _buildSectionHeader("Products"),
+                  _buildProductsGrid(state),
+                ],
+              ),
+            ),
+          );
         },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 15),
-              StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('banners')
-                    .orderBy("createdAt", descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const SizedBox(height: 200);
-                  }
-                  final docs = snapshot.data!.docs;
-                  return Column(
-                    children: [
-                      CarouselSlider.builder(
-                        itemCount: docs.length,
-                        itemBuilder: (context, index, _) {
-                          final data =
-                              docs[index].data() as Map<String, dynamic>;
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.network(
-                              data['imageUrl'],
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                            ),
-                          );
-                        },
-                        options: CarouselOptions(
-                          height: 200,
-                          autoPlay: true,
-                          enlargeCenterPage: true,
-                          onPageChanged: (index, reason) {
-                            setState(() {
-                              _bannerIndex = index;
-                            });
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          docs.length,
-                          (index) => Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: _bannerIndex == index ? 12 : 8,
-                            height: _bannerIndex == index ? 12 : 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _bannerIndex == index
-                                  ? Colors.deepPurple
-                                  : Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
+      ),
+    );
+  }
+
+  // 🔹 Bannerlar (to‘g‘ridan Firestore)
+  Widget _buildBannerSection() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection("banners").snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            height: 180,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final banners = snapshot.data!.docs;
+        if (banners.isEmpty) {
+          return const SizedBox(
+              height: 180, child: Center(child: Text("No banners")));
+        }
+
+        return Column(
+          children: [
+            CarouselSlider.builder(
+              itemCount: banners.length,
+              itemBuilder: (context, index, _) {
+                final data = banners[index].data() as Map<String, dynamic>;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.network(
+                    data["imageUrl"] ?? "",
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                  ),
+                );
+              },
+              options: CarouselOptions(
+                height: 200,
+                autoPlay: true,
+                enlargeCenterPage: true,
+                onPageChanged: (index, reason) {
+                  setState(() => _bannerIndex = index);
                 },
               ),
-
-              const SizedBox(height: 16),
-              _buildSectionHeader("Categories", onViewAll: () {}),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 110,
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('categories')
-                      .orderBy("createdAt", descending: true)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox();
-                    final docs = snapshot.data!.docs;
-                    return ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: docs.length,
-                      itemBuilder: (context, index) {
-                        final data = docs[index].data() as Map<String, dynamic>;
-                        return GestureDetector(
-                          onTap: () {
-                            if (!mounted) return;
-                            context.push('/category', extra: data);
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Column(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        blurRadius: 6,
-                                      ),
-                                    ],
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 32,
-                                    backgroundImage: NetworkImage(
-                                      data["imageUrl"],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  data["name"] ?? "",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                banners.length,
+                (index) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: _bannerIndex == index ? 12 : 8,
+                  height: _bannerIndex == index ? 12 : 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _bannerIndex == index
+                        ? Colors.deepPurple
+                        : Colors.grey,
+                  ),
                 ),
               ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
-              const SizedBox(height: 16),
-              _buildSectionHeader("Products", onViewAll: () {}),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('products')
-                      .orderBy("createdAt", descending: true)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final docs = snapshot.data!.docs;
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: docs.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                            childAspectRatio: 0.72,
-                          ),
-                      itemBuilder: (context, index) {
-                        final data = docs[index].data() as Map<String, dynamic>;
-                        return GestureDetector(
-                          onTap: () async{
-                            await Future.delayed(const Duration(milliseconds: 50)); 
-                            if (!context.mounted) return;
-                            context.push('/detail', extra: data);
-                          },
-                          child: _buildProductCard(data),
-                        );
-                      },
-                    );
-                  },
-                ),
+  // 🔹 Category list
+  Widget _buildCategoryList(HomeState state) {
+    if (state.categories.isEmpty) {
+      return const SizedBox(
+          height: 100, child: Center(child: Text("No categories")));
+    }
+
+    return SizedBox(
+      height: 110,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: state.categories.length,
+        itemBuilder: (context, index) {
+          final cat = state.categories[index];
+          return GestureDetector(
+            onTap: () => context.push('/category', extra: cat),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 32,
+                    backgroundImage: NetworkImage(cat.imageUrl),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 70,
+                    child: Text(
+                      cat.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title, {VoidCallback? onViewAll}) {
+  // 🔹 Products grid
+  Widget _buildProductsGrid(HomeState state) {
+    if (state.products.isEmpty) {
+      return const SizedBox(
+        height: 200,
+        child: Center(child: Text("No products available")),
+      );
+    }
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: state.products.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.75,
+      ),
+      itemBuilder: (context, index) {
+        final product = state.products[index];
+        return GestureDetector(
+          onTap: () {
+            // 🔹 Oldingi logika – product’ni to‘g‘ridan o‘tkazamiz
+            context.push('/detail', extra: product);
+          },
+          child: _buildProductCard(product),
+        );
+      },
+    );
+  }
+
+  // 🔹 Section header
+  Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          const Spacer(),
-          if (onViewAll != null)
-            TextButton(onPressed: onViewAll, child: const Text("View All")),
-        ],
+      child: Text(
+        title,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
       ),
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> data) {
+  // 🔹 Product card
+  Widget _buildProductCard(Product data) {
+    final imageUrl = (data.imageUrls.isNotEmpty)
+        ? data.imageUrls.first
+        : 'https://via.placeholder.com/150';
     return Card(
-      elevation: 5,
+      elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              Image.network(
-                data["imageUrls"][0],
-                fit: BoxFit.fill,
-                height: 140.h,
-              ),
-              if (data["finalPrice"] < data["price"])
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent,
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Text(
-                      "SALE",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          AspectRatio(
+            aspectRatio: 1.1,
+            child: Image.network(imageUrl, fit: BoxFit.cover),
           ),
           Padding(
-            padding: EdgeInsets.all(10.sp),
+            padding: EdgeInsets.all(8.sp),
             child: Column(
-              spacing: 5.h,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  data["name"] ?? "",
+                  data.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -294,50 +271,30 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontSize: 15.sp,
                   ),
                 ),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     Text(
-                      "\$${data["finalPrice"]}",
+                      "\$${data.finalPrice}",
                       style: TextStyle(
                         color: Colors.green,
                         fontWeight: FontWeight.bold,
                         fontSize: 15.sp,
                       ),
                     ),
-                    SizedBox(width: 10.w),
-                    if (data["finalPrice"] < data["price"])
+                    const SizedBox(width: 6),
+                    if (data.finalPrice < data.price)
                       Flexible(
                         child: Text(
-                          "\$${data["price"]}",
+                          "\$${data.price}",
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 13,
                             color: Colors.grey,
                             decoration: TextDecoration.lineThrough,
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Row(
-                      children: List.generate(
-                        5,
-                        (i) => Icon(
-                          i < (data["rating"]?.round() ?? 0)
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: Colors.amber,
-                          size: 15,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 5),
-                    Text(
-                      data["rating"].toString(),
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
                   ],
                 ),
               ],

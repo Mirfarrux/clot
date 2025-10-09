@@ -3,91 +3,112 @@ part of 'injection_container.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> initInjection() async {
-  await _initCache();
-  await _initTheme();
-  await _initDependencies();
+  await _initCore();
+  await _initFeatures();
 }
 
-Future<void> _initCache() async {
+Future<void> _initCore() async {
+  // Shared Preferences
   final prefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => prefs);
   sl.registerLazySingleton(() => CacheHelper(prefs));
-}
 
-Future<void> _initTheme() async {
+  // Theme
   sl.registerLazySingleton(() => ThemeCubit());
-}
 
-Future<void> _initDependencies() async {
-  // Firebase Auth
+  // Firebase
   sl.registerLazySingleton(() => FirebaseAuth.instance);
-
-  // Firebase Firestore
   sl.registerLazySingleton(() => FirebaseFirestore.instance);
 
-  // DIO
+  // Dio
   sl.registerLazySingleton<Dio>(() => Dio());
+}
 
-  // ================== AUTH ==================
-  // AuthBloc
-  sl.registerFactory(() => AuthBloc(sl<AuthRepository>()));
+Future<void> _initFeatures() async {
+  _initAuth();
+  _initProfile();
+  _initHome();
+  _initAddress();
+  _initPayment();
+  _initHelp();
+  _initReview();
+  _initOrder();
+  _initDetail();
+}
 
-  // AuthDataSource
+// ================== AUTH ==================
+void _initAuth() {
+  // Data Source
   sl.registerLazySingleton<AuthDataSource>(() => AuthDataSource(sl()));
 
-  // AuthRepository
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+  // Repository
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(sl<AuthDataSource>()),
+  );
 
-  // ================== PROFILE ==================
-  // DataSources
+  // Bloc
+  sl.registerFactory(() => AuthBloc(sl<AuthRepository>()));
+}
+
+// ================== PROFILE ==================
+void _initProfile() {
+  // Data Source
   sl.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSourceImpl(sl()),
   );
 
   // Repository
   sl.registerLazySingleton<ProfileRepository>(
-    () => ProfileRepositoryImpl(sl()),
+    () => ProfileRepositoryImpl(sl<ProfileRemoteDataSource>()),
   );
 
   // UseCases
-  sl.registerLazySingleton(() => GetUserUsecase(sl()));
-  sl.registerLazySingleton(() => UpdateUserUsecase(sl()));
+  sl.registerLazySingleton(() => GetUserUsecase(sl<ProfileRepository>()));
+  sl.registerLazySingleton(() => UpdateUserUsecase(sl<ProfileRepository>()));
+}
 
-  // ================== HOME ==================
-  // DataSources
+// ================== HOME ==================
+void _initHome() {
+  // Data Source
   sl.registerLazySingleton<HomeRemoteSource>(() => HomeRemoteSourceImpl(sl()));
 
   // Repository
-  sl.registerLazySingleton<HomeRepo>(() => HomeRepoImpl(sl()));
-
-  // UseCases
-  sl.registerLazySingleton(() => GetProducts(sl()));
-  sl.registerLazySingleton(() => GetCategories(sl()));
-  sl.registerLazySingleton<HomeBloc>(
-    () => HomeBloc(sl<GetProducts>(), sl<GetCategories>()),
+  sl.registerLazySingleton<HomeRepo>(
+    () => HomeRepoImpl(sl<HomeRemoteSource>()),
   );
 
-  // ================== ADDRESS ==================
-  // DataSources
+  // UseCases
+  sl.registerLazySingleton(() => GetProducts(sl<HomeRepo>()));
+  sl.registerLazySingleton(() => GetCategories(sl<HomeRepo>()));
+
+  // Bloc
+  sl.registerFactory(() => HomeBloc(sl<GetProducts>(), sl<GetCategories>()));
+}
+
+// ================== ADDRESS ==================
+void _initAddress() {
+  // Data Source
   sl.registerLazySingleton<AddressRemoteDataSource>(
     () => AddressRemoteDataSourceImpl(sl()),
   );
 
   // Repository
   sl.registerLazySingleton<AddressRepository>(
-    () => AddressRepositoryImpl(sl()),
+    () => AddressRepositoryImpl(sl<AddressRemoteDataSource>()),
   );
 
   // UseCases
-  sl.registerLazySingleton(() => AddAddressUsecase(sl()));
-  sl.registerLazySingleton(() => DeleteAddressUsecase(sl()));
-  sl.registerLazySingleton(() => GetAddressesUsecase(sl()));
-  sl.registerLazySingleton(() => UpdateAddressUsecase(sl()));
+  sl.registerLazySingleton(() => AddAddressUsecase(sl<AddressRepository>()));
+  sl.registerLazySingleton(() => DeleteAddressUsecase(sl<AddressRepository>()));
+  sl.registerLazySingleton(() => GetAddressesUsecase(sl<AddressRepository>()));
+  sl.registerLazySingleton(() => UpdateAddressUsecase(sl<AddressRepository>()));
 
   // Bloc
   sl.registerFactory(() => AddressBloc(sl(), sl(), sl(), sl()));
+}
 
-  // ================== PAYMENT ==================
+// ================== PAYMENT ==================
+void _initPayment() {
   // Repository
   sl.registerLazySingleton<PaymentRepository>(
     () => PaymentRepositoryImpl(
@@ -96,17 +117,19 @@ Future<void> _initDependencies() async {
     ),
   );
 
-  // Usecases
-  sl.registerLazySingleton(() => GetCardsUsecase(sl()));
-  sl.registerLazySingleton(() => AddCardUsecase(sl()));
-  sl.registerLazySingleton(() => RemoveCardUsecase(sl()));
+  // UseCases
+  sl.registerLazySingleton(() => GetCardsUsecase(sl<PaymentRepository>()));
+  sl.registerLazySingleton(() => AddCardUsecase(sl<PaymentRepository>()));
+  sl.registerLazySingleton(() => RemoveCardUsecase(sl<PaymentRepository>()));
 
   // Bloc
   sl.registerFactory(
     () => PaymentBloc(getCards: sl(), addCard: sl(), removeCard: sl()),
   );
+}
 
-  // ================== HELP ==================
+// ================== HELP ==================
+void _initHelp() {
   // Data Source
   sl.registerLazySingleton<MessageRemoteDataSource>(
     () => MessageRemoteDataSource(
@@ -130,36 +153,39 @@ Future<void> _initDependencies() async {
 
   // Bloc
   sl.registerFactory(
-    () => MessageBloc(
-      sendMessageUseCase: sl<SendMessageUseCase>(),
-      getMessageUsecase: sl<GetMessageUsecase>(),
-    ),
+    () => MessageBloc(sendMessageUseCase: sl(), getMessageUsecase: sl()),
   );
+}
 
 // ================== REVIEW ==================
-// DataSource
-sl.registerLazySingleton<ReviewRemoteSource>(
-  () => ReviewRemoteSource(sl<FirebaseFirestore>()),
-);
+void _initReview() {
+  // Data Source
+  sl.registerLazySingleton<ReviewRemoteDataSource>(
+    () => ReviewRemoteDataSource(sl<FirebaseFirestore>()),
+  );
 
-// Repository
-sl.registerLazySingleton<ReviewRepository>(
-  () => ReviewRepositoryImpl(sl<ReviewRemoteSource>()),
-);
+  // Repository
+  sl.registerLazySingleton<ReviewRepository>(
+    () => ReviewRepositoryImpl(sl<ReviewRemoteDataSource>()),
+  );
 
-// UseCases
-sl.registerLazySingleton(() => GetReviews(sl<ReviewRepository>()));
-sl.registerLazySingleton(() => AddReview(sl<ReviewRepository>()));
+  // usecases
+  sl.registerLazySingleton(() => GetReviewUsecase(sl<ReviewRepository>()));
+  sl.registerLazySingleton(() => AddReviewUsecase(sl<ReviewRepository>()));
 
-// Bloc
-sl.registerFactory(
-  () => ReviewBloc(
-    sl<GetReviews>(),
-    sl<AddReview>(),
-  ),
-);
+  // bloc (yangilangan konstruktor)
+  sl.registerFactory(
+    () => ReviewBloc(
+      getReviews: sl<GetReviewUsecase>(),
+      addReview: sl<AddReviewUsecase>(),
+      auth: sl<FirebaseAuth>(),
+      firestore: sl<FirebaseFirestore>(),
+    ),
+  );
 }
-  // ================== ORDER ==================
+
+// ================== ORDER ==================
+void _initOrder() {
   // Data Source
   sl.registerLazySingleton<OrderRemoteDataSource>(
     () => OrderRemoteDataSourceImpl(
@@ -169,7 +195,9 @@ sl.registerFactory(
   );
 
   // Repository
-  sl.registerLazySingleton<OrderRepository>(() => OrderRepositoryImpl(sl()));
+  sl.registerLazySingleton<OrderRepository>(
+    () => OrderRepositoryImpl(sl<OrderRemoteDataSource>()),
+  );
 
   // UseCases
   sl.registerLazySingleton(() => AddOrderUsecase(repository: sl()));
@@ -188,3 +216,9 @@ sl.registerFactory(
   );
 }
 
+// ================== DETAIL ==================
+void _initDetail(){
+  sl.registerFactory(
+    () => ProductDetailBloc(),
+  );
+}

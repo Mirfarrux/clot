@@ -4,10 +4,11 @@ import 'package:clot/core/app/routes/app_router.dart';
 import 'package:clot/features/address/presentation/bloc/address_bloc.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
-import 'package:clot/features/home/presentation/bloc/review_bloc.dart';
 import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
 
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
+import 'package:clot/features/review/presentation/bloc/product_detail_bloc.dart';
+import 'package:clot/features/review/presentation/bloc/review_bloc.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
 import 'package:clot/core/app/bloc/theme_bloc/theme_cubit.dart';
@@ -35,13 +36,20 @@ Future<void> main() async {
       child: BlocScope(
         child: MultiBlocProvider(
           providers: [
-            BlocProvider(create: (_) => sl<ReviewBloc>()),
-            BlocProvider(create: (_) => sl<AuthBloc>()..add(AuthStarted())),
+            BlocProvider(
+              create: (_) => ReviewBloc(
+                getReviews: sl(),
+                addReview: sl(),
+                auth: sl(),
+                firestore: sl(),
+              ),
+            ),
+            BlocProvider(create: (_) => AuthBloc(sl())..add(AuthStarted())),
             BlocProvider(
               create: (_) =>
                   ProfileBloc(getUserUsecase: sl(), updateUserUsecase: sl()),
             ),
-            BlocProvider(create: (_) => sl<HomeBloc>()),
+            BlocProvider(create: (_) => HomeBloc(sl(), sl())),
             BlocProvider(
               create: (_) => MessageBloc(
                 sendMessageUseCase: sl(),
@@ -61,6 +69,7 @@ Future<void> main() async {
                 updateOrderQuantityUsecase: sl(),
               ),
             ),
+            BlocProvider( create: (_) => sl<ProductDetailBloc>(),)
           ],
           child: const OverlaySupport.global(child: MyApp()),
         ),

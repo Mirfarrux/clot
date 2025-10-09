@@ -35,11 +35,10 @@ class _SplashScreenState extends State<SplashScreen>
 
     Timer(const Duration(seconds: 3), () {
       final user = FirebaseAuth.instance.currentUser;
-      if (!mounted) return;
       if (user != null) {
-        context.push('/home');
+        context.go('/home');
       } else {
-        context.push('/login');
+        context.go('/login');
       }
     });
   }

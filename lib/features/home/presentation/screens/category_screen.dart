@@ -1,6 +1,6 @@
+import 'package:clot/features/review/presentation/screens/product_detail_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'product_detail_screen.dart';
 
 class CategoryScreen extends StatelessWidget {
   final Map<String, dynamic> category;

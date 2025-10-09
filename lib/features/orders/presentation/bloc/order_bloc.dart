@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clot/features/orders/domain/entities/order_entity.dart';
 import 'package:clot/features/orders/domain/usecases/add_order_usecase.dart';
 import 'package:clot/features/orders/domain/usecases/delete_order_usecase.dart';
@@ -13,6 +15,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final GetUserOrderUsecase getUserOrderUsecase;
   final DeleteOrderUsecase deleteOrderUsecase;
   final UpdateOrderQuantityUsecase updateOrderQuantityUsecase;
+  StreamSubscription<List<OrderEntity>>? _orderSub;
 
   OrderBloc({
     required this.addOrderUsecase,
@@ -20,11 +23,13 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     required this.getUserOrderUsecase,
     required this.updateOrderQuantityUsecase,
   }) : super(OrderInitial()) {
-    on<LoadOrders>((event, emit) {
+    on<LoadOrders>((event, emit) async {
+      await _orderSub?.cancel();
       emit(OrdersLoading());
-      getUserOrderUsecase(event.userId).listen((orders) {
-        add(OrdersUpdated(orders));
-      });
+      _orderSub = getUserOrderUsecase(event.userId).listen(
+        (orders) => add(OrdersUpdated(orders)),
+        onError: (e) => emit(OrdersError(e.toString())),
+      );
     });
 
     on<OrdersUpdated>((event, emit) {
@@ -49,12 +54,24 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
 
     on<UpdateOrderQuantityEvent>((event, emit) async {
       try {
-        await updateOrderQuantityUsecase(
-          event.orderId,
-          event.newQuantity,
-        );
+        await updateOrderQuantityUsecase(event.orderId, event.newQuantity);
       } catch (e) {
         emit(OrdersError("Failed to update quantity: $e"));
+      }
+    });
+
+    on<PlaceOrder>((event, emit) async {
+      emit(OrdersLoading());
+      try {
+        for (final order in event.orders) {
+          await addOrderUsecase(order);
+        }
+
+        emit(OrderPlacedSuccess());
+
+        emit(OrdersLoaded([]));
+      } catch (e) {
+        emit(OrdersError("Order joylanmadi: $e"));
       }
     });
   }

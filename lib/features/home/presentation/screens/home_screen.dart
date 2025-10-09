@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           if (state.error != null) {
             return Center(child: Text(state.error!));
-          }
+          } 
 
           return RefreshIndicator(
             onRefresh: () async {

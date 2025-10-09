@@ -7,6 +7,7 @@ import 'package:clot/features/help/presentation/bloc/message_bloc.dart';
 import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
 
 import 'package:clot/features/payment/presentation/bloc/payment_bloc.dart';
+import 'package:clot/features/review/presentation/bloc/product_detail_bloc.dart';
 import 'package:clot/features/review/presentation/bloc/review_bloc.dart';
 import 'package:clot/firebase_options.dart';
 import 'package:clot/core/app/injections/injection_container.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
                 updateOrderQuantityUsecase: sl(),
               ),
             ),
+            BlocProvider( create: (_) => sl<ProductDetailBloc>(),)
           ],
           child: const OverlaySupport.global(child: MyApp()),
         ),

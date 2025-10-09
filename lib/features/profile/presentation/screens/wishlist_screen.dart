@@ -78,11 +78,15 @@ class _WishlistScreenState extends State<WishlistScreen> {
             child: ListView.builder(
               itemCount: docs.length,
               itemBuilder: (context, index) {
-                final data = docs[index].data() as Map<String, dynamic>;
-                final id = data['id'] ?? '';
+                final doc = docs[index];
+                final data = doc.data() as Map<String, dynamic>;
+                final id =
+                    data['id'] ?? doc.id;
                 final name = data['name'] ?? 'No Name';
                 final price = (data['finalPrice'] ?? 0).toDouble();
                 final imageUrls = (data['imageUrls'] as List?) ?? [];
+
+                final heroTag = 'wishlist_$id/_$index';
 
                 return InkWell(
                   borderRadius: BorderRadius.circular(15.r),
@@ -102,7 +106,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Hero(
-                            tag: id,
+                            tag: heroTag, // ✅ now always unique
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(15.r),
                               child: CachedNetworkImage(
@@ -143,7 +147,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           ),
                           IconButton(
                             onPressed: () async {
-                              await favoritesRef.doc(id).delete();
+                              await favoritesRef.doc(doc.id).delete();
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(

@@ -1,3 +1,4 @@
+import 'package:clot/features/home/data/models/product_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../../review/presentation/screens/product_detail_screen.dart';
@@ -74,7 +75,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ProductDetailScreen(product: data),
+                      builder: (_) => ProductDetailScreen(product: ProductModel.fromMap(data, data["categoryId"])),
                     ),
                   );
                 },

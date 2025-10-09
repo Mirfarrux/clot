@@ -1,6 +1,8 @@
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/auth/presentation/screens/splash_screen.dart';
+import 'package:clot/features/home/data/models/category_model.dart';
+import 'package:clot/features/home/data/models/product_model.dart';
 import 'package:clot/features/home/presentation/screens/category_screen.dart';
 import 'package:clot/features/home/presentation/screens/home_screen.dart';
 import 'package:clot/features/home/presentation/screens/search_screen.dart';
@@ -101,14 +103,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/detail',
       builder: (context, state) {
-        final data = state.extra as Map<String, dynamic>;
+        final data = state.extra as ProductModel;
         return ProductDetailScreen(product: data);
       },
     ),
     GoRoute(
       path: '/category',
       builder: (context, state) {
-        final data = state.extra as Map<String, dynamic>;
+        final data = state.extra as CategoryModel;
         return CategoryScreen(category: data);
       },
     ),

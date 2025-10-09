@@ -15,7 +15,6 @@ import 'package:clot/features/profile/presentation/screens/support_screen.dart';
 import 'package:clot/features/profile/presentation/screens/wishlist_screen.dart';
 import 'package:clot/features/review/presentation/screens/product_detail_screen.dart';
 import 'package:clot/navigation_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,66 +22,25 @@ GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 final appRouter = GoRouter(
   navigatorKey: navigatorKey,
-  initialLocation: "/splash",
+  initialLocation: "/",
   routes: [
-    GoRoute(
-      path: '/splash',
-      redirect: (context, state) {
-        final user = FirebaseAuth.instance.currentUser;
-        if (user != null) {
-          return "/home";
-        } else {
-          return "/login";
-        }
-      },
-    ),
-    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+    GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
     ),
-    GoRoute(
-      path: '/address',
-      builder: (context, state) {
-        final selectMode =
-            state.extra != null && (state.extra as Map)['selectMode'] == true;
-        return AddressScreen(selectMode: selectMode);
-      },
-    ),
-    GoRoute(
-      path: '/wishlist',
-      builder: (context, state) => const WishlistScreen(),
-    ),
-    GoRoute(
-      path: '/payment',
-      builder: (context, state) {
-        final selectMode =
-            state.extra != null && (state.extra as Map)['selectMode'] == true;
-        return PaymentScreen(selectMode: selectMode);
-      },
-    ),
-
-    GoRoute(path: '/cart', builder: (context, state) => const AddCardScreen()),
-    GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
-    GoRoute(
-      path: '/support',
-      builder: (context, state) => const SupportScreen(),
-    ),
 
     StatefulShellRoute.indexedStack(
       parentNavigatorKey: navigatorKey,
-      builder: (context, state, navigationShell) {
-        return NavigationScreen(navigationShell: navigationShell);
-      },
+      builder: (context, state, navigationShell) =>
+          NavigationScreen(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/home',
-              builder: (context, state) {
-                return const HomeScreen();
-              },
+              builder: (context, state) => const HomeScreen(),
             ),
           ],
         ),
@@ -111,6 +69,33 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+
+    GoRoute(
+      path: '/address',
+      builder: (context, state) {
+        final selectMode =
+            state.extra != null && (state.extra as Map)['selectMode'] == true;
+        return AddressScreen(selectMode: selectMode);
+      },
+    ),
+    GoRoute(
+      path: '/wishlist',
+      builder: (context, state) => const WishlistScreen(),
+    ),
+    GoRoute(
+      path: '/payment',
+      builder: (context, state) {
+        final selectMode =
+            state.extra != null && (state.extra as Map)['selectMode'] == true;
+        return PaymentScreen(selectMode: selectMode);
+      },
+    ),
+    GoRoute(path: '/cart', builder: (context, state) => const AddCardScreen()),
+    GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
+    GoRoute(
+      path: '/support',
+      builder: (context, state) => const SupportScreen(),
     ),
     GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
     GoRoute(

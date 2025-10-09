@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: BlocConsumer<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is Authenticated) {
-                  context.go('/');
+                  context.go('/home');
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(
                     context,

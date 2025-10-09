@@ -1,4 +1,4 @@
-import '../../domain/entities/product.dart';
+import 'package:clot/features/home/domain/entities/product.dart';
 
 class ProductModel extends Product {
   ProductModel({

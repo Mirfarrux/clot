@@ -256,7 +256,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         SizedBox(height: 30.h),
                         GestureDetector(
                           onTap: () {
-                            context.push("/login");
+                            FirebaseAuth.instance.signOut();
+                            context.go("/login");
                           },
                           child: Container(
                             width: double.infinity,

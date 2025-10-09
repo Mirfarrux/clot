@@ -29,6 +29,7 @@ import 'package:clot/features/home/domain/usecases/get_categories.dart';
 import 'package:clot/features/home/domain/usecases/get_products.dart';
 import 'package:clot/features/review/domain/usecases/get_review_usecase.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
+import 'package:clot/features/review/presentation/bloc/product_detail_bloc.dart';
 import 'package:clot/features/review/presentation/bloc/review_bloc.dart';
 import 'package:clot/features/orders/data/repository/order_repository_impl.dart';
 import 'package:clot/features/orders/data/source/order_remote_data_source.dart';

@@ -77,13 +77,12 @@ class _AddressScreenState extends State<AddressScreen> {
                 return GestureDetector(
                   onTap: () {
                     if (widget.selectMode) {
-                      // SelectMode bo'lsa, tanlangan addressni CheckoutScreenga qaytaramiz
-                      context.pop(addr); // GoRouter bilan natijani qaytarish
+                      context.pop(addr); 
                     } else {
                       _showAddressOptions(
                         context,
                         addr,
-                      ); // edit / view / delete
+                      ); 
                     }
                   },
                   child: Container(

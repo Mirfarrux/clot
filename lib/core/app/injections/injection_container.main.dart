@@ -33,6 +33,7 @@ Future<void> _initFeatures() async {
   _initHelp();
   _initReview();
   _initOrder();
+  _initDetail();
 }
 
 // ================== AUTH ==================
@@ -212,5 +213,12 @@ void _initOrder() {
       getUserOrderUsecase: sl(),
       updateOrderQuantityUsecase: sl(),
     ),
+  );
+}
+
+// ================== DETAIL ==================
+void _initDetail(){
+  sl.registerFactory(
+    () => ProductDetailBloc(),
   );
 }

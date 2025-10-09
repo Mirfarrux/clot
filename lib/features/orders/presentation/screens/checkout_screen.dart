@@ -375,9 +375,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                           total: total,
                                         ),
                                       );
-                                      Navigator.pop(context);
-                                      context.pop();
                                     },
+
                                     child: Text(
                                       "confirm".tr(),
                                       style: TextStyle(fontSize: 15.sp),

@@ -1,7 +1,7 @@
 import 'package:clot/features/home/data/models/product_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import '../../../review/presentation/screens/product_detail_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -70,14 +70,11 @@ class _SearchScreenState extends State<SearchScreen> {
             itemCount: docs.length,
             itemBuilder: (context, i) {
               final data = docs[i].data() as Map<String, dynamic>;
+              final product = ProductModel.fromMap(data, docs[i].id);
+
               return GestureDetector(
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ProductDetailScreen(product: ProductModel.fromMap(data, data["categoryId"])),
-                    ),
-                  );
+                  context.push('/detail', extra: product);
                 },
                 child: Card(
                   margin: const EdgeInsets.symmetric(vertical: 8),
@@ -87,26 +84,29 @@ class _SearchScreenState extends State<SearchScreen> {
                   elevation: 4,
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(12),
+                      if (product.imageUrls.isNotEmpty)
+                        ClipRRect(
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(12),
+                          ),
+                          child: Image.network(
+                            product.imageUrls[0],
+                            width: 90,
+                            height: 90,
+                            fit: BoxFit.cover,
+                          ),
                         ),
-                        child: Image.network(
-                          data["imageUrls"][0],
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                data["name"] ?? "",
+                                product.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    "\$${data["finalPrice"]}",
+                                    "\$${product.finalPrice ?? product.price}",
                                     style: const TextStyle(
                                       fontSize: 14,
                                       color: Colors.green,
@@ -126,14 +126,14 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  if (data["finalPrice"] < data["price"])
+                                  if (product.finalPrice != null &&
+                                      product.finalPrice! < product.price)
                                     Text(
-                                      "\$${data["price"]}",
+                                      "\$${product.price}",
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey,
-                                        decoration:
-                                            TextDecoration.lineThrough,
+                                        decoration: TextDecoration.lineThrough,
                                       ),
                                     ),
                                 ],
@@ -141,11 +141,14 @@ class _SearchScreenState extends State<SearchScreen> {
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(Icons.star,
-                                      color: Colors.amber, size: 16),
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amber,
+                                    size: 16,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    data["rating"].toString(),
+                                    product.rating.toStringAsFixed(1),
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 ],
@@ -156,8 +159,11 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       const Padding(
                         padding: EdgeInsets.only(right: 12),
-                        child: Icon(Icons.arrow_forward_ios,
-                            size: 16, color: Colors.grey),
+                        child: Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),

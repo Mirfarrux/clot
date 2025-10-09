@@ -11,9 +11,15 @@ class OrdersLoaded extends OrderState {
   OrdersLoaded(this.orders);
 }
 
+class OrderSuccessState extends OrderState {} // 🔥 AddOrderEvent uchun
+
+class OrderDeletedSuccess extends OrderState {}
+
+class OrderQuantityUpdated extends OrderState {}
+
+class OrderPlacedSuccess extends OrderState {}
+
 class OrdersError extends OrderState {
   final String message;
   OrdersError(this.message);
 }
-
-class OrderPlacedSuccess extends OrderState {}

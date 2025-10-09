@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:clot/core/app/recources/styles/app_color.dart';
+import 'package:clot/features/home/data/models/product_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -40,13 +41,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
         title: Text(
           "wishlist".tr(),
           style: TextStyle(
-            fontSize: 26.sp,
+            fontSize: 24.sp,
             fontWeight: FontWeight.w800,
             letterSpacing: 1,
           ),
         ),
         centerTitle: true,
-        automaticallyImplyLeading: false,
         leading: IconButton(
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_ios_new),
@@ -58,6 +58,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
+
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return Center(
               child: Text(
@@ -80,38 +81,32 @@ class _WishlistScreenState extends State<WishlistScreen> {
               itemBuilder: (context, index) {
                 final doc = docs[index];
                 final data = doc.data() as Map<String, dynamic>;
-                final id =
-                    data['id'] ?? doc.id;
-                final name = data['name'] ?? 'No Name';
-                final price = (data['finalPrice'] ?? 0).toDouble();
-                final imageUrls = (data['imageUrls'] as List?) ?? [];
-
-                final heroTag = 'wishlist_$id/_$index';
+                final product = ProductModel.fromMap(data, doc.id);
+                final heroTag = 'wishlist_${product.id}_$index';
 
                 return InkWell(
                   borderRadius: BorderRadius.circular(15.r),
                   onTap: () {
-                    context.push('/detail', extra: data);
+                    context.push('/detail', extra: product);
                   },
                   child: Card(
-                    elevation: 6,
-                    shadowColor: Colors.black12,
+                    elevation: 4,
+                    shadowColor: Colors.black26,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15.r),
                     ),
-                    margin: EdgeInsets.symmetric(vertical: 10.h),
+                    margin: EdgeInsets.symmetric(vertical: 8.h),
                     child: Padding(
                       padding: EdgeInsets.all(10.sp),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Hero(
-                            tag: heroTag, // ✅ now always unique
+                            tag: heroTag,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(15.r),
+                              borderRadius: BorderRadius.circular(12.r),
                               child: CachedNetworkImage(
-                                imageUrl: imageUrls.isNotEmpty
-                                    ? imageUrls.first
+                                imageUrl: product.imageUrls.isNotEmpty
+                                    ? product.imageUrls.first
                                     : "https://via.placeholder.com/150",
                                 width: 90.w,
                                 height: 90.w,
@@ -125,7 +120,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  name,
+                                  product.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -135,7 +130,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 ),
                                 SizedBox(height: 5.h),
                                 Text(
-                                  "\$${price.toStringAsFixed(2)}",
+                                  "\$${(product.finalPrice ?? product.price).toStringAsFixed(2)}",
                                   style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.bold,
@@ -159,7 +154,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                             icon: const Icon(
                               Icons.delete_forever,
                               color: AppColors.red,
-                              size: 28,
+                              size: 26,
                             ),
                           ),
                         ],

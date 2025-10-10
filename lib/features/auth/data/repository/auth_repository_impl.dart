@@ -15,6 +15,14 @@ class AuthRepositoryImpl implements AuthRepository {
       _authDataSource.login(email, password);
 
   @override
+  Future<User?> signInWithGoogle() =>
+      _authDataSource.signInWithGoogle();
+
+  @override
+  Future<User?> signInWithFacebook() =>
+      _authDataSource.signInWithFacebook();
+
+  @override
   Future<void> logout() => _authDataSource.logout();
 
   @override

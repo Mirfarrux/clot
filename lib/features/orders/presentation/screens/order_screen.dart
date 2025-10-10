@@ -1,11 +1,11 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
-import 'package:clot/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key});
@@ -39,6 +39,51 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          BlocBuilder<OrderBloc, OrderState>(
+            builder: (context, state) {
+              int orderCount = 0;
+              if (state is OrdersLoaded) {
+                orderCount = state.orders.length;
+              }
+
+              return Stack(
+                children: [
+                  IconButton(
+                    onPressed: () => context.push('/history'),
+                    icon: Icon(Icons.history_outlined),
+                  ),
+                  if (orderCount > 0)
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: Container(
+                        padding: EdgeInsets.all(2.sp),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: BoxConstraints(
+                          minWidth: 16.w,
+                          minHeight: 16.h,
+                        ),
+                        child: Center(
+                          child: Text(
+                            orderCount.toString(),
+                            style: TextStyle(
+                              color: AppColors.mainWhite,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<OrderBloc, OrderState>(
         builder: (context, state) {
@@ -256,16 +301,16 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<OrderBloc>(),
-                        child: CheckoutScreen(),
-                      ),
-                    ),
-                  );
+                  final state = context.read<OrderBloc>().state;
+                  if (state is OrdersLoaded && state.orders.isNotEmpty) {
+                    context.push('/checkout');
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('no_orders_yet'.tr())),
+                    );
+                  }
                 },
+
                 child: Text(
                   "checkout".tr(),
                   style: TextStyle(

@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    "\$${product.finalPrice ?? product.price}",
+                                    "\$${product.finalPrice}",
                                     style: const TextStyle(
                                       fontSize: 14,
                                       color: Colors.green,
@@ -126,8 +126,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  if (product.finalPrice != null &&
-                                      product.finalPrice! < product.price)
+                                  if (product.finalPrice < product.price)
                                     Text(
                                       "\$${product.price}",
                                       style: const TextStyle(

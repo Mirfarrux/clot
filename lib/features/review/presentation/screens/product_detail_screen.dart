@@ -188,7 +188,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               _titleAndPrice(
                 product.name,
                 product.price,
-                product.finalPrice ?? product.price,
+                product.finalPrice,
               ),
               SizedBox(height: 20.h),
               _selectorTile(
@@ -234,7 +234,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               SizedBox(height: 10.h),
               ReviewsSection(productId: product.id),
               SizedBox(height: 30.h),
-              _addToCartButton(product.finalPrice ?? product.price),
+              _addToCartButton(product.finalPrice),
             ],
           ),
         ),

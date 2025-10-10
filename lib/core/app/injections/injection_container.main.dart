@@ -33,7 +33,7 @@ Future<void> _initFeatures() async {
   _initHelp();
   _initReview();
   _initOrder();
-  _initDetail();
+  _initCheckout();
 }
 
 // ================== AUTH ==================
@@ -173,7 +173,7 @@ void _initReview() {
   sl.registerLazySingleton(() => GetReviewUsecase(sl<ReviewRepository>()));
   sl.registerLazySingleton(() => AddReviewUsecase(sl<ReviewRepository>()));
 
-  // bloc (yangilangan konstruktor)
+  // bloc
   sl.registerFactory(
     () => ReviewBloc(
       getReviews: sl<GetReviewUsecase>(),
@@ -216,9 +216,24 @@ void _initOrder() {
   );
 }
 
-// ================== DETAIL ==================
-void _initDetail(){
-  sl.registerFactory(
-    () => ProductDetailBloc(),
+// ================== CHECKOUT ==================
+void _initCheckout() {
+  // Data Source
+  sl.registerLazySingleton<CheckoutRemoteDataSource>(
+    () => CheckoutRemoteDataSourceImpl(firestore: sl()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<CheckoutRepository>(
+    () => CheckoutRepositoryImpl(remoteSource: sl()),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton(() => PlaceOrder(repository: sl()));
+  sl.registerLazySingleton(() => GetUserOrders(repository: sl()));
+
+  // Bloc
+  sl.registerFactory<CheckoutBloc>(
+    () => CheckoutBloc(placeOrder: sl(), getUserOrders: sl()),
   );
 }

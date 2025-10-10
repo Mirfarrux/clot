@@ -15,7 +15,10 @@ class OrderModel extends OrderEntity {
     return OrderModel(
       id: id,
       userId: map["userId"] ?? "",
-      product: ProductModel.fromMap(map["product"], map["product"]["id"]),
+      product: ProductModel.fromMap(
+        map["product"] as Map<String, dynamic>,
+        map["product"]["id"] as String,
+      ),
       quantity: map["quantity"] ?? 1,
       createdAt: (map["createdAt"] as Timestamp).toDate(),
     );
@@ -26,7 +29,17 @@ class OrderModel extends OrderEntity {
       "userId": userId,
       "product": (product as ProductModel).toMap(),
       "quantity": quantity,
-      "createdAt": createdAt,
+      "createdAt": Timestamp.fromDate(createdAt), 
     };
+  }
+
+  factory OrderModel.fromEntity(OrderEntity entity) {
+    return OrderModel(
+      id: entity.id,
+      userId: entity.userId,
+      product: entity.product,
+      quantity: entity.quantity,
+      createdAt: entity.createdAt,
+    );
   }
 }

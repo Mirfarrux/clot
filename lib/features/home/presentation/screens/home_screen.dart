@@ -1,14 +1,12 @@
 import 'package:clot/features/home/domain/entities/product.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
-import 'package:clot/features/home/presentation/bloc/home_event.dart';
-import 'package:clot/features/home/presentation/bloc/home_state.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "My Shop",
+          "my_shop".tr(),
           style: TextStyle(
             fontWeight: FontWeight.w900,
             fontSize: 26.sp,
@@ -45,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () => context.push('/search'),
+            tooltip: 'search'.tr(),
           ),
         ],
       ),
@@ -55,8 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           if (state.error != null) {
-            return Center(child: Text(state.error!));
-          } 
+            return Center(child: Text(state.error!.tr()));
+          }
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -70,11 +69,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 15),
                   _buildBannerSection(),
                   const SizedBox(height: 16),
-                  _buildSectionHeader("Categories"),
+                  _buildSectionHeader('categories'.tr()),
                   const SizedBox(height: 8),
                   _buildCategoryList(state),
                   const SizedBox(height: 16),
-                  _buildSectionHeader("Products"),
+                  _buildSectionHeader('products'.tr()),
                   _buildProductsGrid(state),
                 ],
               ),
@@ -98,8 +97,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final banners = snapshot.data!.docs;
         if (banners.isEmpty) {
-          return const SizedBox(
-              height: 180, child: Center(child: Text("No banners")));
+          return SizedBox(
+              height: 180,
+              child: Center(child: Text("no_banners".tr())));
         }
 
         return Column(
@@ -152,8 +152,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryList(HomeState state) {
     if (state.categories.isEmpty) {
-      return const SizedBox(
-          height: 100, child: Center(child: Text("No categories")));
+      return SizedBox(
+          height: 100, child: Center(child: Text("no_categories".tr())));
     }
 
     return SizedBox(
@@ -198,9 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildProductsGrid(HomeState state) {
     if (state.products.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 200,
-        child: Center(child: Text("No products available")),
+        child: Center(child: Text("no_products".tr())),
       );
     }
 

@@ -1,6 +1,8 @@
 import 'package:clot/features/auth/presentation/screens/login_screen.dart';
 import 'package:clot/features/auth/presentation/screens/register_screen.dart';
 import 'package:clot/features/auth/presentation/screens/splash_screen.dart';
+import 'package:clot/features/checkout/presentation/screens/checkout_screen.dart';
+import 'package:clot/features/checkout/presentation/screens/order_history_screen.dart';
 import 'package:clot/features/home/data/models/category_model.dart';
 import 'package:clot/features/home/data/models/product_model.dart';
 import 'package:clot/features/home/presentation/screens/category_screen.dart';
@@ -113,6 +115,11 @@ final appRouter = GoRouter(
         final data = state.extra as CategoryModel;
         return CategoryScreen(category: data);
       },
+    ),
+    GoRoute(path: '/checkout', builder: (context, state) => CheckoutScreen()),
+    GoRoute(
+      path: '/history',
+      builder: (context, state) => OrderHistoryScreen(),
     ),
   ],
 );

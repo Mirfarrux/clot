@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:clot/features/home/domain/entities/product.dart';
@@ -6,11 +5,11 @@ import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -35,21 +34,19 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
         title: Text(
           "my_shop".tr(),
-          style: TextStyle(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w900,
             fontSize: 26.sp,
+            color: Colors.white,
             letterSpacing: 1,
-
           ),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () => context.push('/search'),
-            tooltip: 'search'.tr(),
           ),
         ],
       ),
@@ -68,31 +65,36 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: CircularProgressIndicator(color: Colors.white),
               );
             }
+            if (state.error != null) {
+              return Center(
+                child: Text(
+                  state.error!,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              );
+            }
 
-          if (state.error != null) {
-            return Center(child: Text(state.error!.tr()));
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.read<HomeBloc>().add(LoadHomeData());
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 15),
-                  _buildBannerSection(),
-                  const SizedBox(height: 16),
-                  _buildSectionHeader('categories'.tr()),
-                  const SizedBox(height: 8),
-                  _buildCategoryList(state),
-                  const SizedBox(height: 16),
-                  _buildSectionHeader('products'.tr()),
-                  _buildProductsGrid(state),
-
-                ],
+            return RefreshIndicator(
+              onRefresh: () async =>
+                  context.read<HomeBloc>().add(LoadHomeData()),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 80.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildBannerSection(),
+                      const SizedBox(height: 25),
+                      _buildSectionHeader('categories'.tr()),
+                      _buildCategoryList(state),
+                      const SizedBox(height: 25),
+                      _buildSectionHeader('products'.tr()),
+                      _buildProductsGrid(state),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
               ),
             );
           },
@@ -101,24 +103,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------------------- Banner ----------------------
+  // 🔹 Banner Section
   Widget _buildBannerSection() {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance.collection("banners").snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const SizedBox(
-            height: 180,
-            child: Center(child: CircularProgressIndicator(color: Colors.white)),
+            height: 210,
+            child: Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
           );
         }
 
         final banners = snapshot.data!.docs;
         if (banners.isEmpty) {
-
           return const SizedBox(
-            height: 180,
-            child: Center(child: Text("No banners", style: TextStyle(color: Colors.white))),
+            height: 210,
+            child: Center(
+              child: Text(
+                "No banners",
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
           );
         }
 
@@ -129,8 +137,8 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index, _) {
                 final data = banners[index].data() as Map<String, dynamic>;
                 return AnimatedScale(
-                  duration: const Duration(milliseconds: 600),
                   scale: _bannerIndex == index ? 1.0 : 0.9,
+                  duration: const Duration(milliseconds: 500),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(25),
                     child: CachedNetworkImage(
@@ -138,32 +146,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       fit: BoxFit.cover,
                       width: double.infinity,
                     ),
-                  ),
+                  ).animate().fadeIn(duration: 400.ms).moveY(begin: 30, end: 0),
                 );
               },
               options: CarouselOptions(
                 height: 210,
                 autoPlay: true,
                 enlargeCenterPage: true,
-                viewportFraction: 0.88,
-                onPageChanged: (index, reason) {
+                viewportFraction: 0.9,
+                onPageChanged: (index, _) {
                   setState(() => _bannerIndex = index);
                 },
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 banners.length,
                 (index) => AnimatedContainer(
                   duration: const Duration(milliseconds: 400),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: _bannerIndex == index ? 14 : 8,
-                  height: _bannerIndex == index ? 14 : 8,
+                  height: 8,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _bannerIndex == index ? Colors.white : Colors.white30,
+                    borderRadius: BorderRadius.circular(10),
+                    color: _bannerIndex == index
+                        ? Colors.white
+                        : Colors.white24,
                   ),
                 ),
               ),
@@ -174,26 +184,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------------------- Category ----------------------
+  // 🔹 Category Section
   Widget _buildCategoryList(HomeState state) {
     if (state.categories.isEmpty) {
-
       return const SizedBox(
         height: 100,
-        child: Center(child: Text("No categories", style: TextStyle(color: Colors.white))),
+        child: Center(
+          child: Text("No categories", style: TextStyle(color: Colors.white70)),
+        ),
       );
     }
 
     return SizedBox(
-      height: 120,
+      height: 130,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: state.categories.length,
         itemBuilder: (context, index) {
           final cat = state.categories[index];
           return GestureDetector(
             onTap: () => context.push('/category', extra: cat),
             child: Container(
+              width: 90,
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 children: [
@@ -201,75 +214,96 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 70,
                     width: 70,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: const LinearGradient(
-                        colors: [Colors.white70, Colors.white54],
-                      ),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: Colors.white24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 5,
+                          offset: const Offset(2, 4),
+                        ),
+                      ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: CachedNetworkImage(imageUrl: cat.imageUrl, fit: BoxFit.cover),
+                      borderRadius: BorderRadius.circular(22),
+                      child: CachedNetworkImage(
+                        imageUrl: cat.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     cat.name,
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12.sp,
                     ),
                   ),
                 ],
               ),
-            ),
-          ).animate().fadeIn(duration: 400.ms).moveX(begin: 40, end: 0);
+            ).animate().fadeIn(duration: 300.ms).moveX(begin: 40, end: 0),
+          );
         },
       ),
     );
   }
 
+  // 🔹 Products Grid
   Widget _buildProductsGrid(HomeState state) {
     if (state.products.isEmpty) {
       return SizedBox(
         height: 200,
-        child: Center(child: Text("no_products".tr())),
+        child: Center(
+          child: Text(
+            "no_products".tr(),
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ),
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: state.products.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-        childAspectRatio: 0.75,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: state.products.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          childAspectRatio: 0.78, // 🔹 Overflow yo‘q
+        ),
+        itemBuilder: (context, index) {
+          final product = state.products[index];
+          return GestureDetector(
+            onTap: () => context.push('/detail', extra: product),
+            child: _buildProductCard(product),
+          );
+        },
       ),
-      itemBuilder: (context, index) {
-        final product = state.products[index];
-        return GestureDetector(
-          onTap: () {
-            context.push('/detail', extra: product);
-          },
-          child: _buildProductCard(product),
-        );
-      },
     );
   }
 
+  // 🔹 Section Header
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 18.0),
       child: Text(
         title,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        style: GoogleFonts.poppins(
+          fontSize: 18.sp,
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
 
-
+  // 🔹 Product Card
   Widget _buildProductCard(Product data) {
     final imageUrl = data.imageUrls.isNotEmpty
         ? data.imageUrls.first
@@ -279,17 +313,14 @@ class _HomeScreenState extends State<HomeScreen> {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          colors: [Colors.white.withOpacity(0.95), Colors.white.withOpacity(0.85)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: Colors.white.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24),
         boxShadow: [
           BoxShadow(
-            color: Colors.deepPurple.withOpacity(0.15),
+            color: Colors.black.withOpacity(0.25),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -298,11 +329,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Hero(
             tag: data.id,
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.cover,
-              height: 150,
-              width: double.infinity,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                height: 125, // 🔹 qisqaroq qilib, overflow oldi olindi
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
           Padding(
@@ -312,12 +348,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   data.name,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
+                    color: Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    color: const Color(0xFF3E1B92),
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -326,18 +362,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       "\$${data.finalPrice}",
                       style: const TextStyle(
-                        color: Color(0xFF6A0DAD),
+                        color: Colors.greenAccent,
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 6),
                     if (data.finalPrice < data.price)
                       Text(
                         "\$${data.price}",
                         style: const TextStyle(
-                          color: Colors.grey,
+                          color: Colors.white54,
                           decoration: TextDecoration.lineThrough,
+                          fontSize: 12,
                         ),
                       ),
                   ],
@@ -347,20 +384,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Text(
-        title,
-        style: GoogleFonts.poppins(
-          fontSize: 19.sp,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
-        ),
-      ),
-    );
+    ).animate().fadeIn(duration: 400.ms).moveY(begin: 30, end: 0);
   }
 }

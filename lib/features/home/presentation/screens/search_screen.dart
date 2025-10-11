@@ -45,9 +45,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           controller: _controller,
                           autofocus: true,
                           style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             hintText: "Search products...",
-                            hintStyle: const TextStyle(color: Colors.white60),
+                            hintStyle: TextStyle(color: Colors.white60),
                             border: InputBorder.none,
                           ),
                           onChanged: (val) {
@@ -154,29 +154,31 @@ class _SearchScreenState extends State<SearchScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "\$${product.finalPrice}",
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.bold,
+                                    product.name,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
                                     ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(width: 6),
-                                  if (product.finalPrice < product.price)
-                                    Text(
-                                      "\$${product.price}",
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey,
-                                        decoration: TextDecoration.lineThrough,
-
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        "\$${product.finalPrice}",
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.greenAccent,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                       const SizedBox(width: 6),
                                       if (product.finalPrice < product.price)
                                         Text(
                                           "\$${product.price}",
                                           style: const TextStyle(
-                                            color: Colors.white60,
+                                            color: Colors.white54,
                                             fontSize: 12,
                                             decoration:
                                                 TextDecoration.lineThrough,

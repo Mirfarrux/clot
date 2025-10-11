@@ -150,70 +150,67 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ).show(context);
           }
         },
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: _imageCarousel(product.imageUrls)),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _titleAndPrice(
-                      product.name,
-                      product.price,
-                      product.finalPrice ?? product.price,
-                    ),
-                    SizedBox(height: 20.h),
-                    _selectorTile(
-                      title: "Size",
-                      valueWidget: Text(selectedSize),
-                      onTap: () => _showOptionsBottomSheet(
-                        title: "Select Size",
-                        options: product.sizes,
-                        selected: selectedSize,
-                        onSelect: (val) => setState(() => selectedSize = val),
-                      ),
-                    ),
-                    SizedBox(height: 15.h),
-                    _selectorTile(
-                      title: "Color",
-                      valueWidget: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: _parseColor(selectedColor),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey),
-                        ),
-                      ),
-                      onTap: () => _showOptionsBottomSheet(
-                        title: "Select Color",
-                        options: product.colors,
-                        selected: selectedColor,
-                        onSelect: (val) => setState(() => selectedColor = val),
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
-                    _quantitySelector(),
-                    SizedBox(height: 20.h),
-                    Text(
-                      product.description,
-                      style: TextStyle(
-                        color: Colors.grey[700],
-                        fontSize: 15.sp,
-                        height: 1.5,
-                      ),
-                    ),
-                    SizedBox(height: 25.h),
-                    ReviewsSection(productId: product.id),
-                    SizedBox(height: 80.h),
-                  ],
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 15.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (product.imageUrls.isNotEmpty)
+                _imageCarousel(product.imageUrls),
+              SizedBox(height: 15.h),
+              _titleAndPrice(
+                product.name,
+                product.price,
+                product.finalPrice,
+              ),
+              SizedBox(height: 20.h),
+              _selectorTile(
+                title: "size".tr(),
+                valueWidget: Text(
+                  selectedSize,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.sp,
+                  ),
+                ),
+                onTap: () => _showOptionsBottomSheet(
+                  title: "select_size".tr(),
+                  options: product.sizes,
+                  selected: selectedSize,
+                  onSelect: (val) => setState(() => selectedSize = val),
                 ),
               ),
-            ),
-          ],
+              SizedBox(height: 15.h),
+              _selectorTile(
+                title: "color".tr(),
+                valueWidget: Text(
+                  selectedColor,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15.sp,
+                  ),
+                ),
+                onTap: () => _showOptionsBottomSheet(
+                  title: "select_color".tr(),
+                  options: product.colors,
+                  selected: selectedColor,
+                  onSelect: (val) => setState(() => selectedColor = val),
+                ),
+              ),
+              SizedBox(height: 15.h),
+              _quantitySelector(),
+              SizedBox(height: 20.h),
+              Text(
+                product.description,
+                style: TextStyle(color: AppColors.darkGrey, fontSize: 15.sp),
+              ),
+              SizedBox(height: 10.h),
+              ReviewsSection(productId: product.id),
+              SizedBox(height: 30.h),
+              _addToCartButton(product.finalPrice),
+            ],
+          ),
+
         ),
       ),
       bottomNavigationBar: _addToCartButton(

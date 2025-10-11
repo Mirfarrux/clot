@@ -1,26 +1,24 @@
+import 'package:clot/features/home/domain/entities/category.dart';
+import 'package:clot/features/home/domain/entities/product.dart';
+import 'package:clot/features/home/domain/usecases/get_categories.dart';
+import 'package:clot/features/home/domain/usecases/get_products.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'home_event.dart';
-import 'home_state.dart';
-import '../../domain/usecases/get_products.dart';
-import '../../domain/usecases/get_categories.dart';
-import '../../domain/entities/product.dart';
-import '../../domain/entities/category.dart';
+part 'home_event.dart';
+part 'home_state.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final GetProducts getProducts;
   final GetCategories getCategories;
 
   HomeBloc(this.getProducts, this.getCategories) : super(const HomeState()) {
-    // 🔹 1. Home ekrani yuklanganda ishlaydigan event
     on<LoadHomeData>(_onLoadHomeData);
 
-    // 🔹 2. Mahsulotlar yangilanganda
-    on<_ProductsUpdated>((event, emit) {
+    on<ProductsUpdated>((event, emit) {
       emit(state.copyWith(products: event.products, loading: false));
     });
 
-    // 🔹 3. Kategoriyalar yangilanganda
-    on<_CategoriesUpdated>((event, emit) {
+    on<CategoriesUpdated>((event, emit) {
       emit(state.copyWith(categories: event.categories, loading: false));
     });
   }
@@ -30,13 +28,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(loading: true, error: null));
 
     try {
-      // 🔹 Streamlarni kuzatish — real vaqtda yangilanadi
       getProducts().listen((products) {
-        add(_ProductsUpdated(products));
+        add(ProductsUpdated(products));
       });
 
       getCategories().listen((categories) {
-        add(_CategoriesUpdated(categories));
+        add(CategoriesUpdated(categories));
       });
     } catch (e) {
       emit(state.copyWith(error: e.toString(), loading: false));
@@ -44,13 +41,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 }
 
-// 🔸 Ichki eventlar (faqat shu faylda ishlatiladi)
-class _ProductsUpdated extends HomeEvent {
+class ProductsUpdated extends HomeEvent {
   final List<Product> products;
-  _ProductsUpdated(this.products);
+  const ProductsUpdated(this.products);
 }
 
-class _CategoriesUpdated extends HomeEvent {
+class  CategoriesUpdated extends HomeEvent {
   final List<Category> categories;
-  _CategoriesUpdated(this.categories);
+  const CategoriesUpdated(this.categories);
 }

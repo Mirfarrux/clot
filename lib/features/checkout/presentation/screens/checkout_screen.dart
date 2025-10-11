@@ -1,5 +1,7 @@
 import 'package:clot/core/app/recources/styles/app_color.dart';
 import 'package:clot/features/address/domain/entities/address_entity.dart';
+import 'package:clot/features/checkout/domain/entities/checkout_entity.dart';
+import 'package:clot/features/checkout/presentation/bloc/checkout_bloc.dart';
 import 'package:clot/features/orders/domain/entities/order_entity.dart';
 import 'package:clot/features/orders/presentation/bloc/order_bloc.dart';
 import 'package:clot/features/payment/domain/entities/payment_entity.dart';
@@ -73,14 +75,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           icon: Icon(Icons.arrow_back_ios_new, size: 22.sp),
         ),
       ),
-      body: BlocListener<OrderBloc, OrderState>(
+      body: BlocListener<CheckoutBloc, CheckoutState>(
         listener: (context, state) {
-          if (state is OrderPlacedSuccess) {
+          if (state is CheckoutSuccess) {
+            final userId = FirebaseAuth.instance.currentUser!.uid;
+            context.read<OrderBloc>().add(LoadOrders(userId));
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text("order_success".tr())));
+
             context.go('/home');
           }
+
+          // if (state is CheckoutError) {
+          //   ScaffoldMessenger.of(
+          //     context,
+          //   ).showSnackBar(SnackBar(content: Text(state.message)));
+          // }
         },
         child: BlocBuilder<OrderBloc, OrderState>(
           builder: (context, state) {
@@ -112,7 +123,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         padding: EdgeInsets.all(5.sp),
                         child: ListView.builder(
                           shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: orders.length,
                           itemBuilder: (context, index) {
                             final order = orders[index];
@@ -154,7 +165,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 15.h),
+                    const SizedBox(height: 15),
                     _optionCard(
                       title: "delivery_method".tr(),
                       subtitle: selectedDelivery != null
@@ -323,68 +334,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             );
                             return;
                           }
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                title: Text(
-                                  "confirm_order".tr(),
-                                  style: TextStyle(fontSize: 18.sp),
-                                ),
-                                content: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "${"delivery_address".tr()}: $selectedAddress",
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      "${"payment_method".tr()}: $selectedPayment",
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      "${"delivery_method".tr()}: $selectedDelivery",
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      "${"total".tr()}: \$${total.toStringAsFixed(2)}",
-                                    ),
-                                  ],
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: Text(
-                                      "cancel".tr(),
-                                      style: TextStyle(fontSize: 15.sp),
-                                    ),
-                                  ),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      context.read<OrderBloc>().add(
-                                        PlaceOrder(
-                                          userId: FirebaseAuth
-                                              .instance
-                                              .currentUser!
-                                              .uid,
-                                          orders: orders,
-                                          address: selectedAddress!,
-                                          payment: selectedPayment!,
-                                          delivery: selectedDelivery!,
-                                          total: total,
-                                        ),
-                                      );
-                                    },
 
-                                    child: Text(
-                                      "confirm".tr(),
-                                      style: TextStyle(fontSize: 15.sp),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
+                          final checkoutOrder = CheckoutEntity(
+                            id: DateTime.now().millisecondsSinceEpoch
+                                .toString(),
+                            userId: FirebaseAuth.instance.currentUser!.uid,
+                            orders: orders,
+                            address: selectedAddress!,
+                            payment: selectedPayment!,
+                            delivery: selectedDelivery!,
+                            total: total,
+                            createdAt: DateTime.now(), status: '',
+                          );
+
+                          context.read<CheckoutBloc>().add(
+                            PlaceCheckoutOrder(checkoutOrder),
                           );
                         },
                         child: Text(
@@ -397,13 +361,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20.h),
                   ],
                 ),
               );
             }
 
-            return SizedBox();
+            return const SizedBox();
           },
         ),
       ),

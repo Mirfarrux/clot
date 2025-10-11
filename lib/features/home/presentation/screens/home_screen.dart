@@ -3,14 +3,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:clot/features/home/domain/entities/product.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
-import 'package:clot/features/home/presentation/bloc/home_event.dart';
-import 'package:clot/features/home/presentation/bloc/home_state.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -38,18 +37,19 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          "ShopVerse ✨",
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            fontSize: 25.sp,
-            color: Colors.white,
-            letterSpacing: 1.2,
+          "my_shop".tr(),
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 26.sp,
+            letterSpacing: 1,
+
           ),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () => context.push('/search'),
+            tooltip: 'search'.tr(),
           ),
         ],
       ),
@@ -69,54 +69,29 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
 
-            if (state.error != null) {
-              return Center(
-                child: Text(state.error!, style: const TextStyle(color: Colors.white)),
-              );
-            }
+          if (state.error != null) {
+            return Center(child: Text(state.error!.tr()));
+          }
 
-            return RefreshIndicator(
-              color: Colors.white,
-              backgroundColor: Colors.deepPurple,
-              onRefresh: () async {
-                context.read<HomeBloc>().add(LoadHomeData());
-              },
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(child: SizedBox(height: 100.h)),
-                  SliverToBoxAdapter(child: _buildBannerSection()),
-                  SliverToBoxAdapter(child: SizedBox(height: 30.h)),
-                  SliverToBoxAdapter(child: _buildSectionHeader("💠 Categories")),
-                  SliverToBoxAdapter(child: SizedBox(height: 8.h)),
-                  SliverToBoxAdapter(child: _buildCategoryList(state)),
-                  SliverToBoxAdapter(child: SizedBox(height: 20.h)),
-                  SliverToBoxAdapter(child: _buildSectionHeader("🔥 Trending Now")),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final product = state.products[index];
-                          return GestureDetector(
-                            onTap: () => context.push('/detail', extra: product),
-                            child: _buildProductCard(product)
-                                .animate(delay: Duration(milliseconds: 50 * index))
-                                .fadeIn(duration: 400.ms)
-                                .moveY(begin: 20, end: 0),
-                          );
-                        },
-                        childCount: state.products.length,
-                      ),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 0.74,
-                      ),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<HomeBloc>().add(LoadHomeData());
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 15),
+                  _buildBannerSection(),
+                  const SizedBox(height: 16),
+                  _buildSectionHeader('categories'.tr()),
+                  const SizedBox(height: 8),
+                  _buildCategoryList(state),
+                  const SizedBox(height: 16),
+                  _buildSectionHeader('products'.tr()),
+                  _buildProductsGrid(state),
+
                 ],
               ),
             );
@@ -140,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final banners = snapshot.data!.docs;
         if (banners.isEmpty) {
+
           return const SizedBox(
             height: 180,
             child: Center(child: Text("No banners", style: TextStyle(color: Colors.white))),
@@ -201,6 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------- Category ----------------------
   Widget _buildCategoryList(HomeState state) {
     if (state.categories.isEmpty) {
+
       return const SizedBox(
         height: 100,
         child: Center(child: Text("No categories", style: TextStyle(color: Colors.white))),
@@ -252,7 +229,47 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------------------- Product Card ----------------------
+  Widget _buildProductsGrid(HomeState state) {
+    if (state.products.isEmpty) {
+      return SizedBox(
+        height: 200,
+        child: Center(child: Text("no_products".tr())),
+      );
+    }
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: state.products.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.75,
+      ),
+      itemBuilder: (context, index) {
+        final product = state.products[index];
+        return GestureDetector(
+          onTap: () {
+            context.push('/detail', extra: product);
+          },
+          child: _buildProductCard(product),
+        );
+      },
+    );
+  }
+
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Text(
+        title,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+
+
   Widget _buildProductCard(Product data) {
     final imageUrl = data.imageUrls.isNotEmpty
         ? data.imageUrls.first

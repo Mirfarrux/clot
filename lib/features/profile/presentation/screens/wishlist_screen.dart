@@ -130,7 +130,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 ),
                                 SizedBox(height: 5.h),
                                 Text(
-                                  "\$${(product.finalPrice ?? product.price).toStringAsFixed(2)}",
+                                  "\$${(product.finalPrice).toStringAsFixed(2)}",
                                   style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.bold,

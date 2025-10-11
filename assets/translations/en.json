@@ -112,6 +112,27 @@
   "please_sign_in": "Please sign in!",
   "empty_wishlist": "Your wishlist is currently empty 😔",
   "view": "View",
-  "removed_from_wishlist": "Removed from wishlist"
+  "removed_from_wishlist": "Removed from wishlist",
+  "confirm": "Confirm",
+  "history": "Order History",
+  "order_id": "Order ID: {}",
+  "quantity1": "Quantity: {}",
+  "price": "Price: ${}",
+  "delivery": "Delivery: {}",
+  "payment1": "Payment: {}",
+  "address1": "Address: {}",
+  "total1": "Total: ${}",
+  "date": "Date: {}",
+  "my_shop": "My Shop",
+  "search": "Search",
+  "categories": "Categories",
+  "products": "Products",
+  "no_categories": "No categories",
+  "no_products": "No products available",
+  "no_banners": "No banners",
+  "pending_orders": "Pending Orders",
+  "accepted_orders": "Accepted Orders",
+  "no_pending_orders": "No pending orders",
+  "no_accepted_orders": "No accepted orders"
 
 }

@@ -112,5 +112,27 @@
   "please_sign_in": "Пожалуйста, войдите!",
   "empty_wishlist": "Ваш список желаний сейчас пуст 😔",
   "view": "Просмотреть",
-  "removed_from_wishlist": "Удалено из списка желаний"
+  "removed_from_wishlist": "Удалено из списка желаний",
+  "confirm": "Подтверждать",
+  "history": "История заказов",
+  "order_id": "ID заказа: {}",
+  "quantity1": "Количество: {}",
+  "price": "Цена: ${}",
+  "delivery": "Доставка: {}",
+  "payment1": "Оплата: {}",
+  "address1": "Адрес: {}",
+  "total1": "Итого: ${}",
+  "date": "Дата: {}",
+   "my_shop": "Мой магазин",
+  "search": "Поиск",
+  "categories": "Категории",
+  "products": "Продукты",
+  "no_categories": "Нет категорий",
+  "no_products": "Нет доступных продуктов",
+  "no_banners": "Нет баннеров",
+  "pending_orders": "Ожидаемые заказы",
+  "accepted_orders": "Принятые заказы",
+  "no_pending_orders": "Ожидаемых заказов нет",
+  "no_accepted_orders": "Принятых заказов нет"
+
 }

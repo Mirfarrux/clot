@@ -173,6 +173,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         SizedBox(height: 10.h),
                         ProfileMenuItem(
+                          title: 'history'.tr(),
+                          icon: Icons.arrow_forward_ios_rounded,
+                          route: '/history',
+                        ),
+                        SizedBox(height: 10.h),
+                        ProfileMenuItem(
                           title: 'payment'.tr(),
                           icon: Icons.arrow_forward_ios_rounded,
                           route: '/payment',

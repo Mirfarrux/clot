@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
-import '../../domain/entities/product.dart';
-import '../../domain/entities/category.dart';
+part of 'home_bloc.dart';
 
 class HomeState extends Equatable {
   final List<Product> products;

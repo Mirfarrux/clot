@@ -112,7 +112,28 @@
   "please_sign_in": "Iltimos, tizimga kiring!",
   "empty_wishlist": "Sizning wishlist hozircha bo‘sh 😔",
   "view": "Ko‘rish",
-  "removed_from_wishlist": "Sevimlilardan o‘chirildi"
+  "removed_from_wishlist": "Sevimlilardan o‘chirildi",
+  "confirm": "Tasdiqlang",
+  "history": "Buyurtma tarixi",
+  "order_id": "Buyurtma ID: {}",
+  "quantity1": "Soni: {}",
+  "price": "Narxi: ${}",
+  "delivery": "Yetkazib berish: {}",
+  "payment1": "To'lov: {}",
+  "address1": "Manzil: {}",
+  "total1": "Jami: ${}",
+  "date": "Sana: {}",
+  "my_shop": "Mening do‘konim",
+  "search": "Qidirish",
+  "categories": "Kategoriyalar",
+  "products": "Mahsulotlar",
+  "no_categories": "Kategoriyalar mavjud emas",
+  "no_products": "Mahsulotlar mavjud emas",
+  "no_banners": "Bannerlar mavjud emas",
+  "pending_orders": "Kutilayotgan buyurtmalar",
+  "accepted_orders": "Qabul qilingan buyurtmalar",
+  "no_pending_orders": "Kutilayotgan buyurtmalar mavjud emas",
+  "no_accepted_orders": "Qabul qilingan buyurtmalar mavjud emas"
 
 }
 

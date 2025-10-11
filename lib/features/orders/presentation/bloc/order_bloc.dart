@@ -23,32 +23,28 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     required this.getUserOrderUsecase,
     required this.updateOrderQuantityUsecase,
   }) : super(OrderInitial()) {
-    // 🔹 Yangi buyurtma qo‘shish
     on<AddOrderEvent>((event, emit) async {
       try {
         await addOrderUsecase(event.order);
-        emit(OrderSuccessState()); // 🔥 Flushbar uchun
+        emit(OrderSuccessState()); 
       } catch (e) {
         emit(OrdersError("Buyurtma qo‘shishda xato: $e"));
       }
     });
 
-    // 🔹 Foydalanuvchi buyurtmalarini yuklash (stream orqali)
     on<LoadOrders>((event, emit) async {
       await _orderSub?.cancel();
       emit(OrdersLoading());
       _orderSub = getUserOrderUsecase(event.userId).listen(
-        (orders) => add(OrdersUpdated(orders)), // ✅ Stream update
+        (orders) => add(OrdersUpdated(orders)), 
         onError: (e) => add(OrdersErrorEvent(e.toString())),
       );
     });
 
-    // 🔹 Stream yangilanganida
     on<OrdersUpdated>((event, emit) {
       emit(OrdersLoaded(event.orders));
     });
 
-    // 🔹 Buyurtmani o‘chirish
     on<DeleteOrderEvent>((event, emit) async {
       if (event.orderId.isEmpty) {
         emit(OrdersError("Order ID bo‘sh kelyapti"));
@@ -62,7 +58,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       }
     });
 
-    // 🔹 Buyurtma miqdorini yangilash
     on<UpdateOrderQuantityEvent>((event, emit) async {
       try {
         await updateOrderQuantityUsecase(event.orderId, event.newQuantity);
@@ -72,7 +67,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       }
     });
 
-    // 🔹 Checkout (bir nechta buyurtmalarni joylash)
     on<PlaceOrder>((event, emit) async {
       emit(OrdersLoading());
       try {
@@ -85,7 +79,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       }
     });
 
-    // 🔹 Xatolik event (stream onError uchun)
     on<OrdersErrorEvent>((event, emit) {
       emit(OrdersError(event.message));
     });

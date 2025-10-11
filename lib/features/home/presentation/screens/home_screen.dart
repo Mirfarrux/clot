@@ -1,12 +1,16 @@
+import 'dart:ui';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:clot/features/home/domain/entities/product.dart';
 import 'package:clot/features/home/presentation/bloc/home_bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,31 +31,43 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
         title: Text(
           "my_shop".tr(),
           style: TextStyle(
             fontWeight: FontWeight.w900,
             fontSize: 26.sp,
             letterSpacing: 1,
+
           ),
         ),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () => context.push('/search'),
             tooltip: 'search'.tr(),
           ),
         ],
       ),
-      body: BlocBuilder<HomeBloc, HomeState>(
-        builder: (context, state) {
-          if (state.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF3E1B92), Color(0xFFB67DE8)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: BlocBuilder<HomeBloc, HomeState>(
+          builder: (context, state) {
+            if (state.loading) {
+              return const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              );
+            }
 
           if (state.error != null) {
             return Center(child: Text(state.error!.tr()));
@@ -75,15 +91,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   _buildSectionHeader('products'.tr()),
                   _buildProductsGrid(state),
+
                 ],
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
 
+  // ---------------------- Banner ----------------------
   Widget _buildBannerSection() {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance.collection("banners").snapshots(),
@@ -91,15 +109,17 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!snapshot.hasData) {
           return const SizedBox(
             height: 180,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: CircularProgressIndicator(color: Colors.white)),
           );
         }
 
         final banners = snapshot.data!.docs;
         if (banners.isEmpty) {
-          return SizedBox(
-              height: 180,
-              child: Center(child: Text("no_banners".tr())));
+
+          return const SizedBox(
+            height: 180,
+            child: Center(child: Text("No banners", style: TextStyle(color: Colors.white))),
+          );
         }
 
         return Column(
@@ -108,38 +128,42 @@ class _HomeScreenState extends State<HomeScreen> {
               itemCount: banners.length,
               itemBuilder: (context, index, _) {
                 final data = banners[index].data() as Map<String, dynamic>;
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    data["imageUrl"] ?? "",
-                    fit: BoxFit.cover,
-                    width: double.infinity,
+                return AnimatedScale(
+                  duration: const Duration(milliseconds: 600),
+                  scale: _bannerIndex == index ? 1.0 : 0.9,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: CachedNetworkImage(
+                      imageUrl: data["imageUrl"] ?? "",
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    ),
                   ),
                 );
               },
               options: CarouselOptions(
-                height: 200,
+                height: 210,
                 autoPlay: true,
                 enlargeCenterPage: true,
+                viewportFraction: 0.88,
                 onPageChanged: (index, reason) {
                   setState(() => _bannerIndex = index);
                 },
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 banners.length,
-                (index) => Container(
+                (index) => AnimatedContainer(
+                  duration: const Duration(milliseconds: 400),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: _bannerIndex == index ? 12 : 8,
-                  height: _bannerIndex == index ? 12 : 8,
+                  width: _bannerIndex == index ? 14 : 8,
+                  height: _bannerIndex == index ? 14 : 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _bannerIndex == index
-                        ? Colors.deepPurple
-                        : Colors.grey,
+                    color: _bannerIndex == index ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
@@ -150,14 +174,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ---------------------- Category ----------------------
   Widget _buildCategoryList(HomeState state) {
     if (state.categories.isEmpty) {
-      return SizedBox(
-          height: 100, child: Center(child: Text("no_categories".tr())));
+
+      return const SizedBox(
+        height: 100,
+        child: Center(child: Text("No categories", style: TextStyle(color: Colors.white))),
+      );
     }
 
     return SizedBox(
-      height: 110,
+      height: 120,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: state.categories.length,
@@ -169,28 +197,33 @@ class _HomeScreenState extends State<HomeScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundImage: NetworkImage(cat.imageUrl),
+                  Container(
+                    height: 70,
+                    width: 70,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                        colors: [Colors.white70, Colors.white54],
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: CachedNetworkImage(imageUrl: cat.imageUrl, fit: BoxFit.cover),
+                    ),
                   ),
                   const SizedBox(height: 6),
-                  SizedBox(
-                    width: 70,
-                    child: Text(
-                      cat.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  Text(
+                    cat.name,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
                     ),
                   ),
                 ],
               ),
             ),
-          );
+          ).animate().fadeIn(duration: 400.ms).moveX(begin: 40, end: 0);
         },
       ),
     );
@@ -236,23 +269,44 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
   Widget _buildProductCard(Product data) {
-    final imageUrl = (data.imageUrls.isNotEmpty)
+    final imageUrl = data.imageUrls.isNotEmpty
         ? data.imageUrls.first
         : 'https://via.placeholder.com/150';
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-      clipBehavior: Clip.antiAlias,
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          colors: [Colors.white.withOpacity(0.95), Colors.white.withOpacity(0.85)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.deepPurple.withOpacity(0.15),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AspectRatio(
-            aspectRatio: 1.1,
-            child: Image.network(imageUrl, fit: BoxFit.cover),
+          Hero(
+            tag: data.id,
+            child: CachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              height: 150,
+              width: double.infinity,
+            ),
           ),
           Padding(
-            padding: EdgeInsets.all(8.sp),
+            padding: const EdgeInsets.all(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -260,33 +314,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   data.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600,
-                    fontSize: 15.sp,
+                    fontSize: 15,
+                    color: const Color(0xFF3E1B92),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Row(
                   children: [
                     Text(
                       "\$${data.finalPrice}",
-                      style: TextStyle(
-                        color: Colors.green,
+                      style: const TextStyle(
+                        color: Color(0xFF6A0DAD),
                         fontWeight: FontWeight.bold,
-                        fontSize: 15.sp,
+                        fontSize: 15,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     if (data.finalPrice < data.price)
-                      Flexible(
-                        child: Text(
-                          "\$${data.price}",
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                            decoration: TextDecoration.lineThrough,
-                          ),
+                      Text(
+                        "\$${data.price}",
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          decoration: TextDecoration.lineThrough,
                         ),
                       ),
                   ],
@@ -295,6 +346,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Text(
+        title,
+        style: GoogleFonts.poppins(
+          fontSize: 19.sp,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
       ),
     );
   }

@@ -18,3 +18,6 @@ class RegisterRequested extends AuthEvent {
 }
 
 class LogoutRequested extends AuthEvent {}
+
+class GoogleSignInRequested extends AuthEvent {}
+class FacebookSignInRequested extends AuthEvent {}

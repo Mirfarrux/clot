@@ -32,6 +32,25 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  void _loginWithEmail() {
+    if (_formKey.currentState!.validate()) {
+      context.read<AuthBloc>().add(LoginRequested(
+        emailController.text.trim(),
+        passwordController.text.trim(),
+      ));
+    }
+  }
+
+  void _signInWithGoogle() {
+    setState(() => selectedIndex = 0);
+    context.read<AuthBloc>().add(GoogleSignInRequested());
+  }
+
+  void _signInWithFacebook() {
+    setState(() => selectedIndex = 1);
+    context.read<AuthBloc>().add(FacebookSignInRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,9 +66,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 if (state is Authenticated) {
                   context.go('/home');
                 } else if (state is AuthError) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(state.message)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(state.message)),
+                  );
                 }
               },
               builder: (context, state) {
@@ -59,33 +78,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     Center(
                       child: Text(
                         LocaleKeys.welcomeBack.tr(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 28.sp,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 28.sp),
                       ),
                     ),
                     SizedBox(height: 5.h),
                     Center(
                       child: Text(
                         LocaleKeys.enterDetailsToLogin.tr(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGrey,
-                          fontSize: 15.sp,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkGrey, fontSize: 15.sp),
                       ),
                     ),
-
                     SizedBox(height: 70.h),
-                    Text(
-                      'Email',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp,
-                        letterSpacing: 1,
-                      ),
-                    ),
+
+                    // Email Field
+                    Text('Email', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp, letterSpacing: 1)),
                     SizedBox(height: 5.h),
                     TextFormField(
                       controller: emailController,
@@ -93,77 +99,44 @@ class _LoginScreenState extends State<LoginScreen> {
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
                         hintText: LocaleKeys.enterEmail.tr(),
-                        hintStyle: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGrey,
-                          fontSize: 13.sp,
-                        ),
-                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        hintStyle: TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkGrey, fontSize: 13.sp),
                         prefixIcon: const Icon(Icons.email),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return LocaleKeys.emailEmptyError.tr();
-                        }
+                        if (value == null || value.isEmpty) return LocaleKeys.emailEmptyError.tr();
                         final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-                        if (!emailRegex.hasMatch(value)) {
-                          return LocaleKeys.emailInvalidError.tr();
-                        }
+                        if (!emailRegex.hasMatch(value)) return LocaleKeys.emailInvalidError.tr();
                         return null;
                       },
                     ),
                     SizedBox(height: 20.h),
-                    Text(
-                      'Password',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp,
-                        letterSpacing: 1,
-                      ),
-                    ),
+
+                    // Password Field
+                    Text('Password', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp, letterSpacing: 1)),
                     SizedBox(height: 5.h),
                     TextFormField(
                       controller: passwordController,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
                         hintText: LocaleKeys.enterPassword.tr(),
-                        hintStyle: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGrey,
-                          fontSize: 13.sp,
-                        ),
-                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        hintStyle: TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkGrey, fontSize: 13.sp),
                         prefixIcon: const Icon(Icons.lock),
                         suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
+                          icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return LocaleKeys.passwordEmptyError.tr();
-                        }
-                        if (value.length < 6) {
-                          return LocaleKeys.passwordLengthError.tr();
-                        }
+                        if (value == null || value.isEmpty) return LocaleKeys.passwordEmptyError.tr();
+                        if (value.length < 6) return LocaleKeys.passwordLengthError.tr();
                         return null;
                       },
                     ),
                     SizedBox(height: 50.h),
+
+                    // Login Button
                     Center(
                       child: SizedBox(
                         width: double.infinity,
@@ -171,37 +144,19 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.mainPurple,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15.r),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
                           ),
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              context.read<AuthBloc>().add(
-                                LoginRequested(
-                                  emailController.text.trim(),
-                                  passwordController.text.trim(),
-                                ),
-                              );
-                            }
-                          },
+                          onPressed: state is AuthLoading ? null : _loginWithEmail,
                           child: state is AuthLoading
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                )
-                              : Text(
-                                  LocaleKeys.login.tr(),
-                                  style: TextStyle(
-                                    fontSize: 18.sp,
-                                    color: AppColors.mainWhite,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1,
-                                  ),
-                                ),
+                              ? const CircularProgressIndicator(color: Colors.white)
+                              : Text(LocaleKeys.login.tr(),
+                                  style: TextStyle(fontSize: 18.sp, color: AppColors.mainWhite, fontWeight: FontWeight.w800, letterSpacing: 1)),
                         ),
                       ),
                     ),
                     SizedBox(height: 20.h),
+
+                    // Register Link
                     Center(
                       child: RichText(
                         text: TextSpan(
@@ -210,68 +165,45 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             TextSpan(
                               text: "${LocaleKeys.register.tr()} ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
-                                fontSize: 17.sp,
-                              ),
-                              recognizer: TapGestureRecognizer()
-                                ..onTap = () {
-                                  context.push('/register');
-                                },
+                              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, fontSize: 17.sp),
+                              recognizer: TapGestureRecognizer()..onTap = () => context.push('/register'),
                             ),
                           ],
                         ),
                       ),
                     ),
                     SizedBox(height: 20.h),
+
+                    // Divider
                     Row(
                       children: [
                         const Expanded(child: Divider(thickness: 1)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 10.w),
-                          child: Text(
-                            LocaleKeys.orContinueWith.tr(),
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                          child: Text(LocaleKeys.orContinueWith.tr(), style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
                         ),
-                        Expanded(child: Divider(thickness: 1)),
+                        const Expanded(child: Divider(thickness: 1)),
                       ],
                     ),
                     SizedBox(height: 20.h),
+
+                    // Google Sign-In
                     GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedIndex = 0;
-                        });
-                      },
+                      onTap: _signInWithGoogle,
                       child: TapContainer(
                         text: LocaleKeys.continueWithGoogle.tr(),
-                        image: Image.asset(
-                          AppMedia.google,
-                          width: 20.w,
-                          height: 20.h,
-                        ),
+                        image: Image.asset(AppMedia.google, width: 20.w, height: 20.h),
                         isSelected: selectedIndex == 0,
                       ),
                     ),
                     SizedBox(height: 20.h),
+
+                    // Facebook Sign-In
                     GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedIndex = 1;
-                        });
-                      },
+                      onTap: _signInWithFacebook,
                       child: TapContainer(
                         text: LocaleKeys.continueWithFacebook.tr(),
-                        image: Image.asset(
-                          AppMedia.facebook,
-                          width: 20.w,
-                          height: 20.h,
-                        ),
+                        image: Image.asset(AppMedia.facebook, width: 20.w, height: 20.h),
                         isSelected: selectedIndex == 1,
                       ),
                     ),

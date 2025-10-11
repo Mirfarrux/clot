@@ -9,33 +9,69 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _repo;
 
   AuthBloc(this._repo) : super(AuthInitial()) {
-    on<AuthStarted>((event, emit) async {
-      await emit.forEach<User?>(
-        _repo.authStateChanges,
-        onData: (user) => user != null ? Authenticated(user) : Unauthenticated(),
-      );
+    // Stream bilan user tekshirish (bloklamasdan)
+    on<AuthStarted>((event, emit) {
+      _repo.authStateChanges.listen((user) {
+        if (user != null) {
+          emit(Authenticated(user));
+        } else {
+          emit(Unauthenticated());
+        }
+      });
     });
 
-    // Login
+    // Email login
     on<LoginRequested>((event, emit) async {
       emit(AuthLoading());
-      final user = await _repo.login(event.email, event.password);
-      if (user != null) {
-        emit(Authenticated(user));
-      } else {
-        emit(AuthError("Login failed"));
+      try {
+        final user = await _repo.login(event.email, event.password);
+        if (user != null) {
+          emit(Authenticated(user));
+        } else {
+          emit(AuthError("Login failed"));
+        }
+      } catch (e) {
+        emit(AuthError(e.toString()));
       }
     });
 
     // Register
     on<RegisterRequested>((event, emit) async {
       emit(AuthLoading());
-      final user =
-          await _repo.register(event.name, event.email, event.password);
-      if (user != null) {
-        emit(Authenticated(user));
-      } else {
-        emit(AuthError("Register failed"));
+      try {
+        final user =
+            await _repo.register(event.name, event.email, event.password);
+        if (user != null) {
+          emit(Authenticated(user));
+        } else {
+          emit(AuthError("Register failed"));
+        }
+      } catch (e) {
+        emit(AuthError(e.toString()));
+      }
+    });
+
+    // Google login
+    on<GoogleSignInRequested>((event, emit) async {
+      emit(AuthLoading());
+      try {
+        final user = await _repo.signInWithGoogle();
+        if (user != null) emit(Authenticated(user));
+        else emit(AuthError("Google sign-in failed"));
+      } catch (e) {
+        emit(AuthError(e.toString()));
+      }
+    });
+
+    // Facebook login
+    on<FacebookSignInRequested>((event, emit) async {
+      emit(AuthLoading());
+      try {
+        final user = await _repo.signInWithFacebook();
+        if (user != null) emit(Authenticated(user));
+        else emit(AuthError("Facebook sign-in failed"));
+      } catch (e) {
+        emit(AuthError(e.toString()));
       }
     });
 
